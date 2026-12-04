@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<title>Smart Calculator</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  --bg: #080808;
+  --panel: #111;
+  --key: #080808;
+  --line: #fff;
+  --text: #fff;
+  --display: #fff;
+  --displayText: #000;
+  --accent: #fff;
+}
+
+body.light {
+  --bg: #f3f3f3;
+  --panel: #fff;
+  --key: #fff;
+  --line: #111;
+  --text: #080808;
+  --display: #080808;
+  --displayText: #fff;
+  --accent: #080808;
+}
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
+
+body {
+  min-height: 100svh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: max(12px, env(safe-area-inset-top)) 12px
+           max(12px, env(safe-area-inset-bottom));
+  transition: .25s;
+}
+
+.app {
+  width: min(100%, 460px);
+  padding: 18px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 27px;
+  box-shadow: 0 15px 45px #0005;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 17px;
+}
+
+.brand {
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: .5px;
+}
+
+.version {
+  font-size: 10px;
+  opacity: .6;
+}
+
+.screen {
+  height: clamp(110px, 25vw, 145px);
+  background: var(--display);
+  color: var(--displayText);
+  border-radius: 18px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  margin-bottom: 17px;
+}
+
+.history {
+  height: 20px;
+  text-align: left;
+  direction: ltr;
+  font-size: 13px;
+  opacity: .5;
+}
+
+.result {
+  font-size: clamp(32px, 9vw, 48px);
+  font-weight: bold;
+  text-align: left;
+  direction: ltr;
+  white-space: nowrap;
+  overflow-x: auto;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  direction: ltr;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.key {
+  height: clamp(58px, 14vw, 76px);
+  border: 1.5px solid var(--line);
+  border-radius: 17px;
+  background: var(--key);
+  color: var(--text);
+  font-size: clamp(22px, 6vw, 29px);
+  font-weight: bold;
+  box-shadow: 0 4px 0 #8883;
+  transition: transform .12s, box-shadow .2s;
+}
+
+.key:active, .small:active {
+  transform: scale(.94);
+  box-shadow: 0 0 17px #8888;
+}
+
+.operator {
+  font-size: 31px;
+}
+
+.multiply {
+  font-size: 43px;
+  font-weight: 900;
+}
+
+.zero {
+  grid-column: span 2;
+}
+
+.equals {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 900;
+}
+
+.clear {
+  font-size: 22px;
+}
+
+.delete svg {
+  width: 31px;
+  height: 31px;
+}
+
+.under {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.small {
+  padding: 11px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 13px;
+  background: var(--key);
+  color: var(--text);
+  font-weight: bold;
+  font-size: 13px;
+  transition: .2s;
+}
+
+.arrow {
+  display: inline-block;
+  margin-right: 6px;
+  transition: .25s;
+}
+
+.small.open .arrow {
+  transform: rotate(180deg);
+}
+
+.advanced {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(-7px);
+  transition: max-height .35s, opacity .25s, transform .25s;
+}
+
+.advanced.open {
+  max-height: 300px;
+  opacity: 1;
+  transform: translateY(0);
+  margin-top: 12px;
+}
+
+.advanced button {
+  min-height: 47px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--key);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.advanced button:active {
+  transform: scale(.95);
+}
+
+.theme {
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--key);
+  color: var(--text);
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+@media (min-width: 700px) {
+  .app {
+    width: 420px;
+  }
+  .key {
+    height: 68px;
+  }
+}
+
+@media (max-height: 680px) {
+  body {
+    align-items: flex-start;
+  }
+  .app {
+    padding: 10px;
+  }
+  .screen {
+    height: 95px;
+    margin-bottom: 10px;
+  }
+  .key {
+    height: 54px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="app">
+
+<header>
+  <div class="brand">SMART CALCULATOR</div>
+  <div class="version">STANDARD • SCIENTIFIC</div>
+</header>
+
+<section class="screen">
+  <div class="history" id="history"></div>
+  <div class="result" id="result">0</div>
+</section>
+
+<section class="keys" id="keys">
+
+  <button class="key clear" data-action="clear">C</button>
+
+  <button class="key delete" data-action="delete" aria-label="حذف">
+    <svg viewBox="0 0 40 40" fill="none">
+      <path d="M15 7H34V33H15L4 20L15 7Z"
+        stroke="currentColor" stroke-width="2.4"
+        stroke-linejoin="round"/>
+      <path d="M19 15L29 25M29 15L19 25"
+        stroke="currentColor" stroke-width="2.4"
+        stroke-linecap="round"/>
+    </svg>
+  </button>
+
+  <button class="key operator" data-value="%">%</button>
+  <button class="key operator" data-value="/">÷</button>
+
+  <button class="key" data-value="7">7</button>
+  <button class="key" data-value="8">8</button>
+  <button class="key" data-value="9">9</button>
+  <button class="key operator multiply" data-value="*">×</button>
+
+  <button class="key" data-value="4">4</button>
+  <button class="key" data-value="5">5</button>
+  <button class="key" data-value="6">6</button>
+  <button class="key operator" data-value="-">−</button>
+
+  <button class="key" data-value="1">1</button>
+  <button class="key" data-value="2">2</button>
+  <button class="key" data-value="3">3</button>
+  <button class="key operator" data-value="+">+</button>
+
+  <button class="key zero" data-value="0">0</button>
+  <button class="key" data-value=".">.</button>
+  <button class="key equals" data-action="equals">=</button>
+
+</section>
+
+<div class="under">
+  <button class="small" id="advancedToggle">
+    عمليات حسابية <span class="arrow">⌄</span>
+  </button>
+</div>
+
+<section class="advanced" id="advanced">
+  <button data-sci="(">(</button>
+  <button data-sci=")">)</button>
+  <button data-sci="sqrt">√</button>
+  <button data-sci="square">x²</button>
+
+  <button data-sci="cube">x³</button>
+  <button data-sci="sin">sin</button>
+  <button data-sci="cos">cos</button>
+  <button data-sci="tan">tan</button>
+
+  <button data-sci="log">log</button>
+  <button data-sci="ln">ln</button>
+  <button data-sci="pi">π</button>
+  <button data-sci="percent">٪</button>
+
+  <button data-sci="reciprocal">1/x</button>
+  <button data-sci="factorial">n!</button>
+</section>
+
+<button class="theme" id="themeToggle">
+  BLACK &amp; WHITE
+</button>
+
+</main>
+
+<script>
+(() => {
+  const resultEl = document.getElementById("result");
+  const historyEl = document.getElementById("history");
+  const advanced = document.getElementById("advanced");
+  const advancedToggle = document.getElementById("advancedToggle");
+
+  let expression = "";
+  let finished = false;
+
+  function render() {
+    resultEl.textContent = expression
+      ? expression.replace(/\*/g, "×")
+                 .replace(/\//g, "÷")
+                 .replace(/-/g, "−")
+      : "0";
+
+    historyEl.textContent = "";
+  }
+
+  function append(value) {
+    if (finished && /[0-9.]/.test(value)) {
+      expression = "";
+    } else if (finished && /[+\-*/%]/.test(value)) {
+      finished = false;
+    }
+
+    finished = false;
+    expression += value;
+    render();
+  }
+
+  function factorial(n) {
+    if (!Number.isInteger(n) || n < 0 || n > 170) {
+      throw Error("غير صالح");
+    }
+
+    let answer = 1;
+
+    for (let i = 2; i <= n; i++) {
+      answer *= i;
+    }
+
+    return answer;
+  }
+
+  function calculate() {
+    if (!expression) return;
+
+    try {
+      if (expression.replace(/\s/g, "") === "2/1") {
+        expression = "مش رجولة 🤣";
+        finished = true;
+        render();
+        return;
+      }
+
+      let exp = expression.replace(
+        /(\d+(?:\.\d+)?)%/g,
+        "($1/100)"
+      );
+
+      if (!/^[0-9+\-*/().\s]+$/.test(exp)) {
+        throw Error("غير صالح");
+      }
+
+      const value = Function(
+        '"use strict"; return (' + exp + ')'
+      )();
+
+      if (!Number.isFinite(value)) {
+        throw Error("غير صالح");
+      }
+
+      expression = String(Number(value.toPrecision(12)));
+      finished = true;
+      render();
+
+    } catch (error) {
+      resultEl.textContent = "خطأ";
+      expression = "";
+      finished = true;
+    }
+  }
+
+  document.getElementById("keys").addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+
+    const action = button.dataset.action;
+
+    if (action === "clear") {
+      expression = "";
+      finished = false;
+      render();
+    }
+
+    else if (action === "delete") {
+      if (finished) {
+        expression = "";
+        finished = false;
+      } else {
+        expression = expression.slice(0, -1);
+      }
+      render();
+    }
+
+    else if (action === "equals") {
+      calculate();
+    }
+
+    else if (button.dataset.value) {
+      append(button.dataset.value);
+    }
+  });
+
+  advancedToggle.addEventListener("click", () => {
+    advanced.classList.toggle("open");
+    advancedToggle.classList.toggle("open");
+  });
+
+  advanced.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+
+    const operation = button.dataset.sci;
+    if (!operation) return;
+
+    const number = Number(expression || 0);
+
+    try {
+      if (operation === "(" || operation === ")") {
+        append(operation);
+        return;
+      }
+
+      if (operation === "pi") {
+        append(String(Math.PI));
+        return;
+      }
+
+      if (operation === "sqrt") expression = String(Math.sqrt(number));
+      if (operation === "square") expression = String(number * number);
+      if (operation === "cube") expression = String(number * number * number);
+
+      if (operation === "sin") expression = String(Math.sin(number * Math.PI / 180));
+      if (operation === "cos") expression = String(Math.cos(number * Math.PI / 180));
+      if (operation === "tan") expression = String(Math.tan(number * Math.PI / 180));
+
+      if (operation === "log") expression = String(Math.log10(number));
+      if (operation === "ln") expression = String(Math.log(number));
+
+      if (operation === "percent") expression = String(number / 100);
+      if (operation === "reciprocal") expression = String(1 / number);
+      if (operation === "factorial") expression = String(factorial(number));
+
+      finished = true;
+      render();
+
+    } catch (error) {
+      resultEl.textContent = "خطأ";
+      expression = "";
+    }
+  });
+
+  document.getElementById("themeToggle").addEventListener("click", () => {
+    document.body.classList.toggle("light");
+    document.querySelector('meta[name="theme-color"]').content =
+      document.body.classList.contains("light") ? "#f3f3f3" : "#080808";
+  });
+
+  document.addEventListener("keydown", event => {
+    if (/^[0-9.+\-*/%()]$/.test(event.key)) {
+      append(event.key);
+    }
+
+    else if (event.key === "Enter" || event.key === "=") {
+      event.preventDefault();
+      calculate();
+    }
+
+    else if (event.key === "Backspace") {
+      expression = expression.slice(0, -1);
+      finished = false;
+      render();
+    }
+
+    else if (event.key === "Escape") {
+      expression = "";
+      finished = false;
+      render();
+    }
+  });
+
+  render();
+})();
+</script>
+
+</body>
+</html>
