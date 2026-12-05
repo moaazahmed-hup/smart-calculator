@@ -4,14 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080808">
-<meta name="description" content="A modern calculator with standard and scientific functions.">
+<meta name="description" content="Smart Calculator - Standard and Scientific Calculator">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Smart Calculator">
+
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./launchericon-192x192.png">
 
 <title>Smart Calculator</title>
-
-<!-- PWA -->
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./launchericon-192x192.png" type="image/png">
-<link rel="apple-touch-icon" href="./launchericon-192x192.png">
 
 <style>
 * {
@@ -21,24 +23,26 @@
 
 :root {
   --bg: #080808;
-  --panel: #111;
+  --panel: #080808;
   --key: #080808;
   --line: #fff;
   --text: #fff;
-  --display: #fff;
-  --displayText: #000;
-  --accent: #fff;
-}
-
-body.light {
-  --bg: #f3f3f3;
-  --panel: #fff;
-  --key: #fff;
-  --line: #111;
-  --text: #080808;
   --display: #080808;
   --displayText: #fff;
   --accent: #080808;
+  --muted: #999;
+}
+
+body.light {
+  --bg: #fff;
+  --panel: #fff;
+  --key: #fff;
+  --line: #080808;
+  --text: #080808;
+  --display: #fff;
+  --displayText: #000;
+  --accent: #fff;
+  --muted: #777;
 }
 
 html, body {
@@ -47,6 +51,7 @@ html, body {
   background: var(--bg);
   color: var(--text);
   font-family: Arial, sans-serif;
+  transition: background .25s, color .25s;
 }
 
 body {
@@ -56,16 +61,17 @@ body {
   align-items: center;
   padding: max(12px, env(safe-area-inset-top)) 12px
            max(12px, env(safe-area-inset-bottom));
-  transition: .25s;
 }
 
 .app {
   width: min(100%, 460px);
   padding: 18px;
   background: var(--panel);
+  color: var(--text);
   border: 1px solid var(--line);
   border-radius: 27px;
-  box-shadow: 0 15px 45px #0005;
+  box-shadow: 0 15px 45px #0003;
+  transition: background .25s, color .25s;
 }
 
 header {
@@ -86,10 +92,12 @@ header {
   opacity: .6;
 }
 
+/* شاشة الحاسبة */
 .screen {
-  height: clamp(110px, 25vw, 145px);
+  height: clamp(145px, 35vw, 180px);
   background: var(--display);
   color: var(--displayText);
+  border: 1px solid var(--line);
   border-radius: 18px;
   padding: 15px;
   display: flex;
@@ -97,23 +105,62 @@ header {
   justify-content: flex-end;
   overflow: hidden;
   margin-bottom: 17px;
+  transition: background .25s, color .25s;
 }
 
+/* العملية أثناء الكتابة */
 .history {
-  height: 20px;
-  text-align: left;
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: right;
   direction: ltr;
-  font-size: 13px;
-  opacity: .5;
+  font-size: clamp(46px, 13vw, 65px);
+  font-weight: 900;
+  opacity: 1;
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  transition: font-size .25s, opacity .25s;
 }
 
+.history::-webkit-scrollbar,
+.result::-webkit-scrollbar {
+  display: none;
+}
+
+/* العملية بعد الضغط على يساوي */
+.history.finished {
+  min-height: 30px;
+  font-size: clamp(17px, 5vw, 23px);
+  font-weight: normal;
+  opacity: .4;
+}
+
+/* الناتج قبل يساوي */
 .result {
-  font-size: clamp(32px, 9vw, 48px);
-  font-weight: bold;
-  text-align: left;
+  text-align: right;
   direction: ltr;
   white-space: nowrap;
   overflow-x: auto;
+  scrollbar-width: none;
+  font-size: 30px;
+  font-weight: normal;
+  opacity: .65;
+  transition: font-size .25s, opacity .25s;
+}
+
+.result.preview {
+  font-size: 30px;
+  opacity: .65;
+}
+
+/* الناتج بعد يساوي */
+.result.final {
+  font-size: clamp(52px, 15vw, 74px);
+  font-weight: 900;
+  opacity: 1;
 }
 
 .keys {
@@ -127,6 +174,8 @@ button {
   font-family: inherit;
   cursor: pointer;
   touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .key {
@@ -137,13 +186,15 @@ button {
   color: var(--text);
   font-size: clamp(22px, 6vw, 29px);
   font-weight: bold;
-  box-shadow: 0 4px 0 #8883;
-  transition: transform .12s, box-shadow .2s;
+  box-shadow: 0 3px 0 #8883;
+  transition: transform .12s;
 }
 
-.key:active, .small:active {
+.key:active,
+.small:active,
+.advanced button:active,
+.theme:active {
   transform: scale(.94);
-  box-shadow: 0 0 17px #8888;
 }
 
 .operator {
@@ -160,8 +211,8 @@ button {
 }
 
 .equals {
-  background: var(--accent);
-  color: var(--bg);
+  background: var(--key);
+  color: var(--text);
   font-weight: 900;
 }
 
@@ -227,10 +278,7 @@ button {
   color: var(--text);
   font-size: 16px;
   font-weight: bold;
-}
-
-.advanced button:active {
-  transform: scale(.95);
+  transition: transform .12s;
 }
 
 .theme {
@@ -245,10 +293,34 @@ button {
   letter-spacing: 1px;
 }
 
+/* اسم الزر عند الضغط المطوّل */
+.button-tooltip {
+  position: fixed;
+  z-index: 99999;
+  background: #222;
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: bold;
+  pointer-events: none;
+  box-shadow: 0 4px 15px #0008;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  border: 1px solid #888;
+}
+
+body.light .button-tooltip {
+  background: #fff;
+  color: #000;
+  border-color: #000;
+}
+
 @media (min-width: 700px) {
   .app {
     width: 420px;
   }
+
   .key {
     height: 68px;
   }
@@ -258,13 +330,16 @@ button {
   body {
     align-items: flex-start;
   }
+
   .app {
     padding: 10px;
   }
+
   .screen {
-    height: 95px;
+    height: 125px;
     margin-bottom: 10px;
   }
+
   .key {
     height: 54px;
   }
@@ -283,7 +358,7 @@ button {
 
 <section class="screen">
   <div class="history" id="history"></div>
-  <div class="result" id="result">0</div>
+  <div class="result preview" id="result">0</div>
 </section>
 
 <section class="keys" id="keys">
@@ -352,7 +427,7 @@ button {
 </section>
 
 <button class="theme" id="themeToggle">
-  BLACK &amp; WHITE
+  تغيير لون الآلة
 </button>
 
 </main>
@@ -366,25 +441,82 @@ button {
 
   let expression = "";
   let finished = false;
+  let previousExpression = "";
+  let lastOperator = "";
+  let lastOperand = "";
+
+  function displayExpression(value) {
+    return value
+      .replace(/\*/g, "×")
+      .replace(/\//g, "÷")
+      .replace(/-/g, "−");
+  }
+
+  function evaluateExpression(source) {
+    let exp = source.replace(
+      /(\d+(?:\.\d+)?)%/g,
+      "($1/100)"
+    );
+
+    if (!/^[0-9+\-*/().\s]+$/.test(exp)) {
+      throw Error("غير صالح");
+    }
+
+    const value = Function(
+      '"use strict"; return (' + exp + ')'
+    )();
+
+    if (!Number.isFinite(value)) {
+      throw Error("غير صالح");
+    }
+
+    return Number(value.toPrecision(12));
+  }
 
   function render() {
-    resultEl.textContent = expression
-      ? expression.replace(/\*/g, "×")
-                 .replace(/\//g, "÷")
-                 .replace(/-/g, "−")
-      : "0";
+    if (finished) {
+      historyEl.textContent = previousExpression
+        ? displayExpression(previousExpression)
+        : "";
 
-    historyEl.textContent = "";
+      historyEl.className = "history finished";
+      resultEl.textContent = expression || "0";
+      resultEl.className = "result final";
+      return;
+    }
+
+    historyEl.className = "history";
+    historyEl.textContent = expression
+      ? displayExpression(expression)
+      : "";
+
+    if (!expression) {
+      resultEl.textContent = "0";
+      resultEl.className = "result preview";
+      return;
+    }
+
+    try {
+      resultEl.textContent = String(evaluateExpression(expression));
+      resultEl.className = "result preview";
+    } catch (error) {
+      resultEl.textContent = "";
+      resultEl.className = "result preview";
+    }
   }
 
   function append(value) {
-    if (finished && /[0-9.]/.test(value)) {
-      expression = "";
-    } else if (finished && /[+\-*/%]/.test(value)) {
+    if (finished) {
+      if (/[0-9.]/.test(value)) {
+        expression = "";
+      }
+
       finished = false;
+      previousExpression = "";
+      lastOperator = "";
+      lastOperand = "";
     }
 
-    finished = false;
     expression += value;
     render();
   }
@@ -404,41 +536,50 @@ button {
   }
 
   function calculate() {
+    if (finished) {
+      if (!lastOperator || lastOperand === "") return;
+
+      const repeatedExpression =
+        expression + lastOperator + lastOperand;
+
+      try {
+        const value = evaluateExpression(repeatedExpression);
+
+        previousExpression = repeatedExpression;
+        expression = String(value);
+        finished = true;
+        render();
+      } catch (error) {
+        resultEl.textContent = "خطأ";
+      }
+
+      return;
+    }
+
     if (!expression) return;
 
     try {
-      if (expression.replace(/\s/g, "") === "2/1") {
-        expression = "مش رجولة 🤣";
-        finished = true;
-        render();
-        return;
+      const clean = expression.replace(/\s/g, "");
+      const match = clean.match(/^(.*)([+\-*/])(\d+(?:\.\d+)?)$/);
+
+      if (match) {
+        lastOperator = match[2];
+        lastOperand = match[3];
+      } else {
+        lastOperator = "";
+        lastOperand = "";
       }
 
-      let exp = expression.replace(
-        /(\d+(?:\.\d+)?)%/g,
-        "($1/100)"
-      );
+      const value = evaluateExpression(expression);
 
-      if (!/^[0-9+\-*/().\s]+$/.test(exp)) {
-        throw Error("غير صالح");
-      }
-
-      const value = Function(
-        '"use strict"; return (' + exp + ')'
-      )();
-
-      if (!Number.isFinite(value)) {
-        throw Error("غير صالح");
-      }
-
-      expression = String(Number(value.toPrecision(12)));
+      previousExpression = expression;
+      expression = String(value);
       finished = true;
       render();
 
     } catch (error) {
       resultEl.textContent = "خطأ";
-      expression = "";
-      finished = true;
+      resultEl.className = "result final";
     }
   }
 
@@ -450,7 +591,10 @@ button {
 
     if (action === "clear") {
       expression = "";
+      previousExpression = "";
       finished = false;
+      lastOperator = "";
+      lastOperand = "";
       render();
     }
 
@@ -458,9 +602,13 @@ button {
       if (finished) {
         expression = "";
         finished = false;
+        previousExpression = "";
+        lastOperator = "";
+        lastOperand = "";
       } else {
         expression = expression.slice(0, -1);
       }
+
       render();
     }
 
@@ -468,7 +616,7 @@ button {
       calculate();
     }
 
-    else if (button.dataset.value) {
+    else if (button.dataset.value !== undefined) {
       append(button.dataset.value);
     }
   });
@@ -493,8 +641,16 @@ button {
         return;
       }
 
+      if (finished) {
+        finished = false;
+        previousExpression = "";
+        lastOperator = "";
+        lastOperand = "";
+      }
+
       if (operation === "pi") {
-        append(String(Math.PI));
+        expression += String(Math.PI);
+        render();
         return;
       }
 
@@ -513,19 +669,31 @@ button {
       if (operation === "reciprocal") expression = String(1 / number);
       if (operation === "factorial") expression = String(factorial(number));
 
+      if (!Number.isFinite(Number(expression))) {
+        throw Error("غير صالح");
+      }
+
       finished = true;
+      previousExpression = "";
+      lastOperator = "";
+      lastOperand = "";
       render();
 
     } catch (error) {
       resultEl.textContent = "خطأ";
+      resultEl.className = "result final";
       expression = "";
+      finished = false;
     }
   });
 
   document.getElementById("themeToggle").addEventListener("click", () => {
     document.body.classList.toggle("light");
+
     document.querySelector('meta[name="theme-color"]').content =
-      document.body.classList.contains("light") ? "#f3f3f3" : "#080808";
+      document.body.classList.contains("light")
+        ? "#fff"
+        : "#080808";
   });
 
   document.addEventListener("keydown", event => {
@@ -539,14 +707,25 @@ button {
     }
 
     else if (event.key === "Backspace") {
-      expression = expression.slice(0, -1);
-      finished = false;
+      if (finished) {
+        expression = "";
+        finished = false;
+        previousExpression = "";
+        lastOperator = "";
+        lastOperand = "";
+      } else {
+        expression = expression.slice(0, -1);
+      }
+
       render();
     }
 
     else if (event.key === "Escape") {
       expression = "";
       finished = false;
+      previousExpression = "";
+      lastOperator = "";
+      lastOperand = "";
       render();
     }
   });
@@ -554,7 +733,137 @@ button {
   render();
 })();
 
-// Register service worker
+/* الضغط المطوّل لإظهار اسم الزر */
+(() => {
+  let holdTimer;
+  let hideTimer;
+  let activeTooltip = null;
+  let longPressTriggered = false;
+  let pressedButton = null;
+
+  function getButtonName(button) {
+    if (button.dataset.action === "clear") return "مسح الكل";
+    if (button.dataset.action === "delete") return "حذف آخر رقم";
+    if (button.dataset.action === "equals") return "يساوي";
+
+    if (button.dataset.value !== undefined) {
+      const names = {
+        "+": "جمع",
+        "-": "طرح",
+        "*": "ضرب",
+        "/": "قسمة",
+        "%": "النسبة المئوية",
+        ".": "النقطة العشرية",
+        "0": "رقم صفر",
+        "1": "رقم واحد",
+        "2": "رقم اثنين",
+        "3": "رقم ثلاثة",
+        "4": "رقم أربعة",
+        "5": "رقم خمسة",
+        "6": "رقم ستة",
+        "7": "رقم سبعة",
+        "8": "رقم ثمانية",
+        "9": "رقم تسعة"
+      };
+
+      return names[button.dataset.value] || button.textContent.trim();
+    }
+
+    if (button.dataset.sci) {
+      const names = {
+        "(": "فتح قوس",
+        ")": "إغلاق قوس",
+        "sqrt": "الجذر التربيعي",
+        "square": "التربيع",
+        "cube": "التكعيب",
+        "sin": "جيب الزاوية",
+        "cos": "جيب التمام",
+        "tan": "الظل",
+        "log": "لوغاريتم",
+        "ln": "اللوغاريتم الطبيعي",
+        "pi": "باي",
+        "percent": "النسبة المئوية",
+        "reciprocal": "المقلوب",
+        "factorial": "المضروب"
+      };
+
+      return names[button.dataset.sci] || button.textContent.trim();
+    }
+
+    if (button.id === "themeToggle") return "تغيير لون الآلة";
+    if (button.id === "advancedToggle") return "العمليات الحسابية";
+
+    return button.getAttribute("aria-label") ||
+      button.textContent.trim() || "زر";
+  }
+
+  function hideTooltip() {
+    if (activeTooltip) {
+      activeTooltip.remove();
+      activeTooltip = null;
+    }
+  }
+
+  function startHolding(event) {
+    const button = event.target.closest("button");
+    if (!button) return;
+
+    clearTimeout(holdTimer);
+    clearTimeout(hideTimer);
+    hideTooltip();
+
+    pressedButton = button;
+    longPressTriggered = false;
+
+    holdTimer = setTimeout(() => {
+      if (!pressedButton) return;
+
+      const rect = pressedButton.getBoundingClientRect();
+
+      activeTooltip = document.createElement("div");
+      activeTooltip.className = "button-tooltip";
+      activeTooltip.textContent = getButtonName(pressedButton);
+
+      activeTooltip.style.left =
+        (rect.left + rect.width / 2) + "px";
+
+      activeTooltip.style.top =
+        Math.max(8, rect.top - 48) + "px";
+
+      document.body.appendChild(activeTooltip);
+      longPressTriggered = true;
+    }, 550);
+  }
+
+  function stopHolding() {
+    clearTimeout(holdTimer);
+    pressedButton = null;
+
+    if (longPressTriggered) {
+      hideTimer = setTimeout(hideTooltip, 1300);
+    }
+  }
+
+  document.addEventListener("pointerdown", startHolding, true);
+  document.addEventListener("pointerup", stopHolding, true);
+  document.addEventListener("pointercancel", stopHolding, true);
+
+  document.addEventListener("click", event => {
+    if (longPressTriggered) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      longPressTriggered = false;
+    }
+  }, true);
+
+  document.addEventListener("contextmenu", event => {
+    if (event.target.closest("button")) {
+      event.preventDefault();
+    }
+  });
+})();
+
+/* تسجيل التطبيق */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js")
