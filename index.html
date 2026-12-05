@@ -378,12 +378,12 @@ body.light .button-tooltip {
   <button class="key" data-value="4">4</button>
   <button class="key" data-value="5">5</button>
   <button class="key" data-value="6">6</button>
-  <button class="key operator" data-value="-" title="طرح">−</button>
+  <button class="key operator" data-value="-">−</button>
 
   <button class="key" data-value="1">1</button>
   <button class="key" data-value="2">2</button>
   <button class="key" data-value="3">3</button>
-  <button class="key operator" data-value="+" title="جمع">+</button>
+  <button class="key operator" data-value="+">+</button>
 
   <button class="key zero" data-value="0">0</button>
   <button class="key" data-value=".">.</button>
@@ -611,6 +611,17 @@ body.light .button-tooltip {
     }
 
     if (!expression) return;
+
+    // الإضافة المطلوبة: 2 ÷ 1
+    if (expression.replace(/\s/g, "") === "2/1") {
+      previousExpression = expression;
+      expression = "مش رجولة 🤣";
+      finished = true;
+      lastOperator = "";
+      lastOperand = "";
+      render();
+      return;
+    }
 
     try {
       const clean = expression.replace(/\s/g, "");
