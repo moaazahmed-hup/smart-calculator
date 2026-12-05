@@ -5,14 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080808">
 <meta name="description" content="Smart Calculator - Standard and Scientific Calculator">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Smart Calculator">
-
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./launchericon-192x192.png">
-
 <title>Smart Calculator</title>
 
 <style>
@@ -29,8 +24,7 @@
   --text: #fff;
   --display: #080808;
   --displayText: #fff;
-  --accent: #080808;
-  --muted: #999;
+  --accent: #fff;
 }
 
 body.light {
@@ -41,8 +35,7 @@ body.light {
   --text: #080808;
   --display: #fff;
   --displayText: #000;
-  --accent: #fff;
-  --muted: #777;
+  --accent: #080808;
 }
 
 html, body {
@@ -71,7 +64,6 @@ body {
   border: 1px solid var(--line);
   border-radius: 27px;
   box-shadow: 0 15px 45px #0003;
-  transition: background .25s, color .25s;
 }
 
 header {
@@ -92,7 +84,6 @@ header {
   opacity: .6;
 }
 
-/* شاشة الحاسبة */
 .screen {
   height: clamp(145px, 35vw, 180px);
   background: var(--display);
@@ -108,38 +99,35 @@ header {
   transition: background .25s, color .25s;
 }
 
-/* العملية أثناء الكتابة */
+/* العملية الحالية */
 .history {
+  width: 100%;
   min-height: 72px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   text-align: right;
   direction: ltr;
-  font-size: clamp(46px, 13vw, 65px);
+  font-size: 64px;
   font-weight: 900;
+  line-height: 1.15;
   opacity: 1;
   white-space: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
-  transition: font-size .25s, opacity .25s;
+  overflow: hidden;
+  transition: font-size .15s ease, opacity .25s;
 }
 
-.history::-webkit-scrollbar,
-.result::-webkit-scrollbar {
-  display: none;
-}
-
-/* العملية بعد الضغط على يساوي */
+/* العملية بعد يساوي */
 .history.finished {
   min-height: 30px;
-  font-size: clamp(17px, 5vw, 23px);
+  font-size: clamp(17px, 5vw, 23px) !important;
   font-weight: normal;
   opacity: .4;
 }
 
 /* الناتج قبل يساوي */
 .result {
+  width: 100%;
   text-align: right;
   direction: ltr;
   white-space: nowrap;
@@ -149,6 +137,10 @@ header {
   font-weight: normal;
   opacity: .65;
   transition: font-size .25s, opacity .25s;
+}
+
+.result::-webkit-scrollbar {
+  display: none;
 }
 
 .result.preview {
@@ -211,8 +203,8 @@ button {
 }
 
 .equals {
-  background: var(--key);
-  color: var(--text);
+  background: var(--accent);
+  color: var(--bg);
   font-weight: 900;
 }
 
@@ -239,7 +231,6 @@ button {
   color: var(--text);
   font-weight: bold;
   font-size: 13px;
-  transition: .2s;
 }
 
 .arrow {
@@ -278,7 +269,6 @@ button {
   color: var(--text);
   font-size: 16px;
   font-weight: bold;
-  transition: transform .12s;
 }
 
 .theme {
@@ -293,7 +283,6 @@ button {
   letter-spacing: 1px;
 }
 
-/* اسم الزر عند الضغط المطوّل */
 .button-tooltip {
   position: fixed;
   z-index: 99999;
@@ -445,6 +434,27 @@ body.light .button-tooltip {
   let lastOperator = "";
   let lastOperand = "";
 
+  // تصغير العملية تلقائياً حسب طولها وعرض الشاشة
+  function fitHistory() {
+    if (finished) {
+      historyEl.style.fontSize = "";
+      return;
+    }
+
+    historyEl.style.fontSize = "64px";
+
+    const availableWidth = historyEl.clientWidth;
+    let size = 64;
+
+    while (
+      historyEl.scrollWidth > availableWidth &&
+      size > 14
+    ) {
+      size -= 1;
+      historyEl.style.fontSize = size + "px";
+    }
+  }
+
   function displayExpression(value) {
     return value
       .replace(/\*/g, "×")
@@ -480,6 +490,7 @@ body.light .button-tooltip {
         : "";
 
       historyEl.className = "history finished";
+      historyEl.style.fontSize = "";
       resultEl.textContent = expression || "0";
       resultEl.className = "result final";
       return;
@@ -489,6 +500,8 @@ body.light .button-tooltip {
     historyEl.textContent = expression
       ? displayExpression(expression)
       : "";
+
+    fitHistory();
 
     if (!expression) {
       resultEl.textContent = "0";
@@ -527,11 +540,9 @@ body.light .button-tooltip {
     }
 
     let answer = 1;
-
     for (let i = 2; i <= n; i++) {
       answer *= i;
     }
-
     return answer;
   }
 
@@ -544,7 +555,6 @@ body.light .button-tooltip {
 
       try {
         const value = evaluateExpression(repeatedExpression);
-
         previousExpression = repeatedExpression;
         expression = String(value);
         finished = true;
@@ -552,7 +562,6 @@ body.light .button-tooltip {
       } catch (error) {
         resultEl.textContent = "خطأ";
       }
-
       return;
     }
 
@@ -571,7 +580,6 @@ body.light .button-tooltip {
       }
 
       const value = evaluateExpression(expression);
-
       previousExpression = expression;
       expression = String(value);
       finished = true;
@@ -608,7 +616,6 @@ body.light .button-tooltip {
       } else {
         expression = expression.slice(0, -1);
       }
-
       render();
     }
 
@@ -700,12 +707,10 @@ body.light .button-tooltip {
     if (/^[0-9.+\-*/%()]$/.test(event.key)) {
       append(event.key);
     }
-
     else if (event.key === "Enter" || event.key === "=") {
       event.preventDefault();
       calculate();
     }
-
     else if (event.key === "Backspace") {
       if (finished) {
         expression = "";
@@ -716,10 +721,8 @@ body.light .button-tooltip {
       } else {
         expression = expression.slice(0, -1);
       }
-
       render();
     }
-
     else if (event.key === "Escape") {
       expression = "";
       finished = false;
@@ -730,6 +733,7 @@ body.light .button-tooltip {
     }
   });
 
+  window.addEventListener("resize", fitHistory);
   render();
 })();
 
@@ -748,45 +752,28 @@ body.light .button-tooltip {
 
     if (button.dataset.value !== undefined) {
       const names = {
-        "+": "جمع",
-        "-": "طرح",
-        "*": "ضرب",
-        "/": "قسمة",
-        "%": "النسبة المئوية",
+        "+": "جمع", "-": "طرح", "*": "ضرب",
+        "/": "قسمة", "%": "النسبة المئوية",
         ".": "النقطة العشرية",
-        "0": "رقم صفر",
-        "1": "رقم واحد",
-        "2": "رقم اثنين",
-        "3": "رقم ثلاثة",
-        "4": "رقم أربعة",
-        "5": "رقم خمسة",
-        "6": "رقم ستة",
-        "7": "رقم سبعة",
-        "8": "رقم ثمانية",
-        "9": "رقم تسعة"
+        "0": "رقم صفر", "1": "رقم واحد",
+        "2": "رقم اثنين", "3": "رقم ثلاثة",
+        "4": "رقم أربعة", "5": "رقم خمسة",
+        "6": "رقم ستة", "7": "رقم سبعة",
+        "8": "رقم ثمانية", "9": "رقم تسعة"
       };
-
       return names[button.dataset.value] || button.textContent.trim();
     }
 
     if (button.dataset.sci) {
       const names = {
-        "(": "فتح قوس",
-        ")": "إغلاق قوس",
-        "sqrt": "الجذر التربيعي",
-        "square": "التربيع",
-        "cube": "التكعيب",
-        "sin": "جيب الزاوية",
-        "cos": "جيب التمام",
-        "tan": "الظل",
-        "log": "لوغاريتم",
-        "ln": "اللوغاريتم الطبيعي",
-        "pi": "باي",
-        "percent": "النسبة المئوية",
-        "reciprocal": "المقلوب",
-        "factorial": "المضروب"
+        "(": "فتح قوس", ")": "إغلاق قوس",
+        "sqrt": "الجذر التربيعي", "square": "التربيع",
+        "cube": "التكعيب", "sin": "جيب الزاوية",
+        "cos": "جيب التمام", "tan": "الظل",
+        "log": "لوغاريتم", "ln": "اللوغاريتم الطبيعي",
+        "pi": "باي", "percent": "النسبة المئوية",
+        "reciprocal": "المقلوب", "factorial": "المضروب"
       };
-
       return names[button.dataset.sci] || button.textContent.trim();
     }
 
@@ -804,7 +791,7 @@ body.light .button-tooltip {
     }
   }
 
-  function startHolding(event) {
+  document.addEventListener("pointerdown", event => {
     const button = event.target.closest("button");
     if (!button) return;
 
@@ -823,17 +810,13 @@ body.light .button-tooltip {
       activeTooltip = document.createElement("div");
       activeTooltip.className = "button-tooltip";
       activeTooltip.textContent = getButtonName(pressedButton);
-
-      activeTooltip.style.left =
-        (rect.left + rect.width / 2) + "px";
-
-      activeTooltip.style.top =
-        Math.max(8, rect.top - 48) + "px";
+      activeTooltip.style.left = (rect.left + rect.width / 2) + "px";
+      activeTooltip.style.top = Math.max(8, rect.top - 48) + "px";
 
       document.body.appendChild(activeTooltip);
       longPressTriggered = true;
     }, 550);
-  }
+  }, true);
 
   function stopHolding() {
     clearTimeout(holdTimer);
@@ -844,7 +827,6 @@ body.light .button-tooltip {
     }
   }
 
-  document.addEventListener("pointerdown", startHolding, true);
   document.addEventListener("pointerup", stopHolding, true);
   document.addEventListener("pointercancel", stopHolding, true);
 
@@ -863,7 +845,7 @@ body.light .button-tooltip {
   });
 })();
 
-/* تسجيل التطبيق */
+// تسجيل Service Worker إذا كان الملف متاحاً
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js")
