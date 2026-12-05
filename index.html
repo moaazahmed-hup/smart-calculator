@@ -87,7 +87,7 @@ header {
 /* شاشة العرض */
 .screen {
   width: 100%;
-  height: clamp(145px, 35vw, 180px);
+  height: 165px;
   background: var(--display);
   color: var(--displayText);
   border: 1px solid var(--line);
@@ -105,23 +105,23 @@ header {
   display: block;
   width: 100%;
   min-width: 0;
-  min-height: 72px;
+  min-height: 60px;
   flex-shrink: 1;
   text-align: right;
   direction: ltr;
-  font-size: 64px;
+  font-size: 46px;
   font-weight: 900;
   line-height: 1.15;
   opacity: 1;
   white-space: nowrap;
   overflow: hidden;
-  transition: font-size .12s ease, opacity .25s;
+  transition: font-size .15s ease, opacity .25s;
 }
 
 /* العملية بعد يساوي */
 .history.finished {
   min-height: 30px;
-  font-size: clamp(17px, 5vw, 23px) !important;
+  font-size: 20px !important;
   font-weight: normal;
   opacity: .4;
 }
@@ -136,15 +136,14 @@ header {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: clip;
-  scrollbar-width: none;
   font-size: 30px;
   font-weight: normal;
-  opacity: .65;
+  opacity: .55;
   transition: font-size .2s, opacity .25s;
 }
 
 .result.preview {
-  opacity: .65;
+  opacity: .55;
 }
 
 .result.final {
@@ -321,7 +320,7 @@ body.light .button-tooltip {
     padding: 10px;
   }
   .screen {
-    height: 125px;
+    height: 145px;
     margin-bottom: 10px;
   }
   .key {
@@ -345,9 +344,9 @@ body.light .button-tooltip {
 </section>
 
 <section class="keys" id="keys">
-  <button class="key clear" data-action="clear">C</button>
+  <button class="key clear" data-action="clear" title="مسح الكل">C</button>
 
-  <button class="key delete" data-action="delete" aria-label="حذف">
+  <button class="key delete" data-action="delete" title="حذف آخر رقم" aria-label="حذف">
     <svg viewBox="0 0 40 40" fill="none">
       <path d="M15 7H34V33H15L4 20L15 7Z"
         stroke="currentColor" stroke-width="2.4"
@@ -358,23 +357,23 @@ body.light .button-tooltip {
     </svg>
   </button>
 
-  <button class="key operator" data-value="%">%</button>
-  <button class="key operator" data-value="/">÷</button>
+  <button class="key operator" data-value="%" title="النسبة المئوية">%</button>
+  <button class="key operator" data-value="/" title="قسمة">÷</button>
 
   <button class="key" data-value="7">7</button>
   <button class="key" data-value="8">8</button>
   <button class="key" data-value="9">9</button>
-  <button class="key operator multiply" data-value="*">×</button>
+  <button class="key operator multiply" data-value="*" title="ضرب">×</button>
 
   <button class="key" data-value="4">4</button>
   <button class="key" data-value="5">5</button>
   <button class="key" data-value="6">6</button>
-  <button class="key operator" data-value="-">−</button>
+  <button class="key operator" data-value="-" title="طرح">−</button>
 
   <button class="key" data-value="1">1</button>
   <button class="key" data-value="2">2</button>
   <button class="key" data-value="3">3</button>
-  <button class="key operator" data-value="+">+</button>
+  <button class="key operator" data-value="+" title="جمع">+</button>
 
   <button class="key zero" data-value="0">0</button>
   <button class="key" data-value=".">.</button>
@@ -420,51 +419,59 @@ body.light .button-tooltip {
   let lastOperator = "";
   let lastOperand = "";
 
-  // قياس عرض العملية وتصغيرها حتى تظهر بالكامل
-  function fitText(element, text, maxSize, minSize, weight) {
-    const width = element.clientWidth;
-    if (!width || !text) return;
+  // تصغير العملية الحسابية حتى تظهر بالكامل
+  function fitHistory() {
+    if (finished) return;
+
+    const text = historyEl.textContent || "";
+    const availableWidth = historyEl.clientWidth;
+
+    if (!text || !availableWidth) return;
 
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
 
-    let size = maxSize;
+    let size = 46;
+    const minSize = 10;
 
-    while (size > minSize) {
-      ctx.font = `${weight} ${size}px Arial`;
+    while (size >= minSize) {
+      ctx.font = `900 ${size}px Arial`;
 
-      if (ctx.measureText(text).width <= width) {
+      if (ctx.measureText(text).width <= availableWidth - 8) {
         break;
       }
 
       size--;
     }
 
-    element.style.fontSize = size + "px";
+    historyEl.style.fontSize = size + "px";
   }
 
-  function fitHistory() {
-    if (finished) return;
-
-    const text = historyEl.textContent || "";
-
-    if (!text) {
-      historyEl.style.fontSize = "64px";
-      return;
-    }
-
-    fitText(historyEl, text, 64, 12, 900);
-  }
-
+  // تصغير الناتج إذا كان طويلًا حتى يظهر بالكامل
   function fitResult() {
     const text = resultEl.textContent || "";
-    if (!text) return;
+    const availableWidth = resultEl.clientWidth;
 
-    if (finished) {
-      fitText(resultEl, text, 74, 12, 900);
-    } else {
-      fitText(resultEl, text, 30, 12, 400);
+    if (!text || !availableWidth) return;
+
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+
+    let size = finished ? 74 : 30;
+    const minSize = 10;
+    const weight = finished ? 900 : 400;
+
+    while (size >= minSize) {
+      ctx.font = `${weight} ${size}px Arial`;
+
+      if (ctx.measureText(text).width <= availableWidth - 8) {
+        break;
+      }
+
+      size--;
     }
+
+    resultEl.style.fontSize = size + "px";
   }
 
   function displayExpression(value) {
@@ -531,6 +538,7 @@ body.light .button-tooltip {
     } catch (error) {
       resultEl.textContent = "";
       resultEl.className = "result preview";
+      resultEl.style.fontSize = "30px";
     }
   }
 
@@ -575,6 +583,7 @@ body.light .button-tooltip {
         render();
       } catch (error) {
         resultEl.textContent = "خطأ";
+        fitResult();
       }
 
       return;
