@@ -84,7 +84,9 @@ header {
   opacity: .6;
 }
 
+/* شاشة العرض */
 .screen {
+  width: 100%;
   height: clamp(145px, 35vw, 180px);
   background: var(--display);
   color: var(--displayText);
@@ -96,16 +98,15 @@ header {
   justify-content: flex-end;
   overflow: hidden;
   margin-bottom: 17px;
-  transition: background .25s, color .25s;
 }
 
-/* العملية الحالية */
+/* العملية الحسابية */
 .history {
+  display: block;
   width: 100%;
+  min-width: 0;
   min-height: 72px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
+  flex-shrink: 1;
   text-align: right;
   direction: ltr;
   font-size: 64px;
@@ -114,10 +115,10 @@ header {
   opacity: 1;
   white-space: nowrap;
   overflow: hidden;
-  transition: font-size .15s ease, opacity .25s;
+  transition: font-size .12s ease, opacity .25s;
 }
 
-/* العملية بعد يساوي */
+/* العملية بعد الضغط على يساوي */
 .history.finished {
   min-height: 30px;
   font-size: clamp(17px, 5vw, 23px) !important;
@@ -125,9 +126,11 @@ header {
   opacity: .4;
 }
 
-/* الناتج قبل يساوي */
+/* الناتج */
 .result {
+  display: block;
   width: 100%;
+  min-width: 0;
   text-align: right;
   direction: ltr;
   white-space: nowrap;
@@ -148,13 +151,13 @@ header {
   opacity: .65;
 }
 
-/* الناتج بعد يساوي */
 .result.final {
   font-size: clamp(52px, 15vw, 74px);
   font-weight: 900;
   opacity: 1;
 }
 
+/* الأزرار */
 .keys {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -283,6 +286,7 @@ button {
   letter-spacing: 1px;
 }
 
+/* اسم الزر عند الضغط المطوّل */
 .button-tooltip {
   position: fixed;
   z-index: 99999;
@@ -352,9 +356,9 @@ body.light .button-tooltip {
 
 <section class="keys" id="keys">
 
-  <button class="key clear" data-action="clear">C</button>
+  <button class="key clear" data-action="clear" title="مسح الكل">C</button>
 
-  <button class="key delete" data-action="delete" aria-label="حذف">
+  <button class="key delete" data-action="delete" title="حذف آخر رقم" aria-label="حذف">
     <svg viewBox="0 0 40 40" fill="none">
       <path d="M15 7H34V33H15L4 20L15 7Z"
         stroke="currentColor" stroke-width="2.4"
@@ -365,27 +369,27 @@ body.light .button-tooltip {
     </svg>
   </button>
 
-  <button class="key operator" data-value="%">%</button>
-  <button class="key operator" data-value="/">÷</button>
+  <button class="key operator" data-value="%" title="النسبة المئوية">%</button>
+  <button class="key operator" data-value="/" title="قسمة">÷</button>
 
   <button class="key" data-value="7">7</button>
   <button class="key" data-value="8">8</button>
   <button class="key" data-value="9">9</button>
-  <button class="key operator multiply" data-value="*">×</button>
+  <button class="key operator multiply" data-value="*" title="ضرب">×</button>
 
   <button class="key" data-value="4">4</button>
   <button class="key" data-value="5">5</button>
   <button class="key" data-value="6">6</button>
-  <button class="key operator" data-value="-">−</button>
+  <button class="key operator" data-value="-" title="طرح">−</button>
 
   <button class="key" data-value="1">1</button>
   <button class="key" data-value="2">2</button>
   <button class="key" data-value="3">3</button>
-  <button class="key operator" data-value="+">+</button>
+  <button class="key operator" data-value="+" title="جمع">+</button>
 
   <button class="key zero" data-value="0">0</button>
   <button class="key" data-value=".">.</button>
-  <button class="key equals" data-action="equals">=</button>
+  <button class="key equals" data-action="equals" title="يساوي">=</button>
 
 </section>
 
@@ -434,25 +438,37 @@ body.light .button-tooltip {
   let lastOperator = "";
   let lastOperand = "";
 
-  // تصغير العملية تلقائياً حسب طولها وعرض الشاشة
+  // قياس عرض العملية وتصغير الخط حتى تدخل بالكامل
   function fitHistory() {
-    if (finished) {
-      historyEl.style.fontSize = "";
+    if (finished) return;
+
+    const text = historyEl.textContent || "";
+    const availableWidth = historyEl.clientWidth;
+
+    if (!text || !availableWidth) {
+      historyEl.style.fontSize = "64px";
       return;
     }
 
-    historyEl.style.fontSize = "64px";
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
 
-    const availableWidth = historyEl.clientWidth;
-    let size = 64;
+    let fontSize = 64;
+    const minFontSize = 12;
 
-    while (
-      historyEl.scrollWidth > availableWidth &&
-      size > 14
-    ) {
-      size -= 1;
-      historyEl.style.fontSize = size + "px";
+    while (fontSize >= minFontSize) {
+      ctx.font = `900 ${fontSize}px Arial`;
+
+      const textWidth = ctx.measureText(text).width;
+
+      if (textWidth <= availableWidth) {
+        break;
+      }
+
+      fontSize--;
     }
+
+    historyEl.style.fontSize = fontSize + "px";
   }
 
   function displayExpression(value) {
@@ -491,6 +507,7 @@ body.light .button-tooltip {
 
       historyEl.className = "history finished";
       historyEl.style.fontSize = "";
+
       resultEl.textContent = expression || "0";
       resultEl.className = "result final";
       return;
@@ -501,6 +518,7 @@ body.light .button-tooltip {
       ? displayExpression(expression)
       : "";
 
+    // تصغير العملية بعد تحديث النص
     fitHistory();
 
     if (!expression) {
@@ -540,9 +558,11 @@ body.light .button-tooltip {
     }
 
     let answer = 1;
+
     for (let i = 2; i <= n; i++) {
       answer *= i;
     }
+
     return answer;
   }
 
@@ -555,6 +575,7 @@ body.light .button-tooltip {
 
       try {
         const value = evaluateExpression(repeatedExpression);
+
         previousExpression = repeatedExpression;
         expression = String(value);
         finished = true;
@@ -562,6 +583,7 @@ body.light .button-tooltip {
       } catch (error) {
         resultEl.textContent = "خطأ";
       }
+
       return;
     }
 
@@ -580,6 +602,7 @@ body.light .button-tooltip {
       }
 
       const value = evaluateExpression(expression);
+
       previousExpression = expression;
       expression = String(value);
       finished = true;
@@ -616,6 +639,7 @@ body.light .button-tooltip {
       } else {
         expression = expression.slice(0, -1);
       }
+
       render();
     }
 
@@ -707,10 +731,12 @@ body.light .button-tooltip {
     if (/^[0-9.+\-*/%()]$/.test(event.key)) {
       append(event.key);
     }
+
     else if (event.key === "Enter" || event.key === "=") {
       event.preventDefault();
       calculate();
     }
+
     else if (event.key === "Backspace") {
       if (finished) {
         expression = "";
@@ -721,8 +747,10 @@ body.light .button-tooltip {
       } else {
         expression = expression.slice(0, -1);
       }
+
       render();
     }
+
     else if (event.key === "Escape") {
       expression = "";
       finished = false;
@@ -733,7 +761,9 @@ body.light .button-tooltip {
     }
   });
 
+  // إعادة ضبط حجم العملية عند تغيير حجم الشاشة
   window.addEventListener("resize", fitHistory);
+
   render();
 })();
 
@@ -752,28 +782,45 @@ body.light .button-tooltip {
 
     if (button.dataset.value !== undefined) {
       const names = {
-        "+": "جمع", "-": "طرح", "*": "ضرب",
-        "/": "قسمة", "%": "النسبة المئوية",
+        "+": "جمع",
+        "-": "طرح",
+        "*": "ضرب",
+        "/": "قسمة",
+        "%": "النسبة المئوية",
         ".": "النقطة العشرية",
-        "0": "رقم صفر", "1": "رقم واحد",
-        "2": "رقم اثنين", "3": "رقم ثلاثة",
-        "4": "رقم أربعة", "5": "رقم خمسة",
-        "6": "رقم ستة", "7": "رقم سبعة",
-        "8": "رقم ثمانية", "9": "رقم تسعة"
+        "0": "رقم صفر",
+        "1": "رقم واحد",
+        "2": "رقم اثنين",
+        "3": "رقم ثلاثة",
+        "4": "رقم أربعة",
+        "5": "رقم خمسة",
+        "6": "رقم ستة",
+        "7": "رقم سبعة",
+        "8": "رقم ثمانية",
+        "9": "رقم تسعة"
       };
+
       return names[button.dataset.value] || button.textContent.trim();
     }
 
     if (button.dataset.sci) {
       const names = {
-        "(": "فتح قوس", ")": "إغلاق قوس",
-        "sqrt": "الجذر التربيعي", "square": "التربيع",
-        "cube": "التكعيب", "sin": "جيب الزاوية",
-        "cos": "جيب التمام", "tan": "الظل",
-        "log": "لوغاريتم", "ln": "اللوغاريتم الطبيعي",
-        "pi": "باي", "percent": "النسبة المئوية",
-        "reciprocal": "المقلوب", "factorial": "المضروب"
+        "(": "فتح قوس",
+        ")": "إغلاق قوس",
+        "sqrt": "الجذر التربيعي",
+        "square": "التربيع",
+        "cube": "التكعيب",
+        "sin": "جيب الزاوية",
+        "cos": "جيب التمام",
+        "tan": "الظل",
+        "log": "لوغاريتم",
+        "ln": "اللوغاريتم الطبيعي",
+        "pi": "باي",
+        "percent": "النسبة المئوية",
+        "reciprocal": "المقلوب",
+        "factorial": "المضروب"
       };
+
       return names[button.dataset.sci] || button.textContent.trim();
     }
 
@@ -845,7 +892,7 @@ body.light .button-tooltip {
   });
 })();
 
-// تسجيل Service Worker إذا كان الملف متاحاً
+/* تسجيل Service Worker */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js")
