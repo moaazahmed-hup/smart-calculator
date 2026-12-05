@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080808">
-<meta name="description" content="Smart Calculator - Standard and Scientific Calculator">
+<meta name="description" content="Smart Calculator">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./launchericon-192x192.png">
@@ -118,7 +118,7 @@ header {
   transition: font-size .12s ease, opacity .25s;
 }
 
-/* العملية بعد الضغط على يساوي */
+/* العملية بعد يساوي */
 .history.finished {
   min-height: 30px;
   font-size: clamp(17px, 5vw, 23px) !important;
@@ -134,25 +134,20 @@ header {
   text-align: right;
   direction: ltr;
   white-space: nowrap;
-  overflow-x: auto;
+  overflow: hidden;
+  text-overflow: clip;
   scrollbar-width: none;
   font-size: 30px;
   font-weight: normal;
   opacity: .65;
-  transition: font-size .25s, opacity .25s;
-}
-
-.result::-webkit-scrollbar {
-  display: none;
+  transition: font-size .2s, opacity .25s;
 }
 
 .result.preview {
-  font-size: 30px;
   opacity: .65;
 }
 
 .result.final {
-  font-size: clamp(52px, 15vw, 74px);
   font-weight: 900;
   opacity: 1;
 }
@@ -313,7 +308,6 @@ body.light .button-tooltip {
   .app {
     width: 420px;
   }
-
   .key {
     height: 68px;
   }
@@ -323,16 +317,13 @@ body.light .button-tooltip {
   body {
     align-items: flex-start;
   }
-
   .app {
     padding: 10px;
   }
-
   .screen {
     height: 125px;
     margin-bottom: 10px;
   }
-
   .key {
     height: 54px;
   }
@@ -341,7 +332,6 @@ body.light .button-tooltip {
 </head>
 
 <body>
-
 <main class="app">
 
 <header>
@@ -355,10 +345,9 @@ body.light .button-tooltip {
 </section>
 
 <section class="keys" id="keys">
+  <button class="key clear" data-action="clear">C</button>
 
-  <button class="key clear" data-action="clear" title="مسح الكل">C</button>
-
-  <button class="key delete" data-action="delete" title="حذف آخر رقم" aria-label="حذف">
+  <button class="key delete" data-action="delete" aria-label="حذف">
     <svg viewBox="0 0 40 40" fill="none">
       <path d="M15 7H34V33H15L4 20L15 7Z"
         stroke="currentColor" stroke-width="2.4"
@@ -369,28 +358,27 @@ body.light .button-tooltip {
     </svg>
   </button>
 
-  <button class="key operator" data-value="%" title="النسبة المئوية">%</button>
-  <button class="key operator" data-value="/" title="قسمة">÷</button>
+  <button class="key operator" data-value="%">%</button>
+  <button class="key operator" data-value="/">÷</button>
 
   <button class="key" data-value="7">7</button>
   <button class="key" data-value="8">8</button>
   <button class="key" data-value="9">9</button>
-  <button class="key operator multiply" data-value="*" title="ضرب">×</button>
+  <button class="key operator multiply" data-value="*">×</button>
 
   <button class="key" data-value="4">4</button>
   <button class="key" data-value="5">5</button>
   <button class="key" data-value="6">6</button>
-  <button class="key operator" data-value="-" title="طرح">−</button>
+  <button class="key operator" data-value="-">−</button>
 
   <button class="key" data-value="1">1</button>
   <button class="key" data-value="2">2</button>
   <button class="key" data-value="3">3</button>
-  <button class="key operator" data-value="+" title="جمع">+</button>
+  <button class="key operator" data-value="+">+</button>
 
   <button class="key zero" data-value="0">0</button>
   <button class="key" data-value=".">.</button>
-  <button class="key equals" data-action="equals" title="يساوي">=</button>
-
+  <button class="key equals" data-action="equals">=</button>
 </section>
 
 <div class="under">
@@ -404,25 +392,19 @@ body.light .button-tooltip {
   <button data-sci=")">)</button>
   <button data-sci="sqrt">√</button>
   <button data-sci="square">x²</button>
-
   <button data-sci="cube">x³</button>
   <button data-sci="sin">sin</button>
   <button data-sci="cos">cos</button>
   <button data-sci="tan">tan</button>
-
   <button data-sci="log">log</button>
   <button data-sci="ln">ln</button>
   <button data-sci="pi">π</button>
   <button data-sci="percent">٪</button>
-
   <button data-sci="reciprocal">1/x</button>
   <button data-sci="factorial">n!</button>
 </section>
 
-<button class="theme" id="themeToggle">
-  تغيير لون الآلة
-</button>
-
+<button class="theme" id="themeToggle">تغيير لون الآلة</button>
 </main>
 
 <script>
@@ -438,37 +420,51 @@ body.light .button-tooltip {
   let lastOperator = "";
   let lastOperand = "";
 
-  // قياس عرض العملية وتصغير الخط حتى تدخل بالكامل
-  function fitHistory() {
-    if (finished) return;
-
-    const text = historyEl.textContent || "";
-    const availableWidth = historyEl.clientWidth;
-
-    if (!text || !availableWidth) {
-      historyEl.style.fontSize = "64px";
-      return;
-    }
+  // قياس عرض العملية وتصغيرها حتى تظهر بالكامل
+  function fitText(element, text, maxSize, minSize, weight) {
+    const width = element.clientWidth;
+    if (!width || !text) return;
 
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
 
-    let fontSize = 64;
-    const minFontSize = 12;
+    let size = maxSize;
 
-    while (fontSize >= minFontSize) {
-      ctx.font = `900 ${fontSize}px Arial`;
+    while (size > minSize) {
+      ctx.font = `${weight} ${size}px Arial`;
 
-      const textWidth = ctx.measureText(text).width;
-
-      if (textWidth <= availableWidth) {
+      if (ctx.measureText(text).width <= width) {
         break;
       }
 
-      fontSize--;
+      size--;
     }
 
-    historyEl.style.fontSize = fontSize + "px";
+    element.style.fontSize = size + "px";
+  }
+
+  function fitHistory() {
+    if (finished) return;
+
+    const text = historyEl.textContent || "";
+
+    if (!text) {
+      historyEl.style.fontSize = "64px";
+      return;
+    }
+
+    fitText(historyEl, text, 64, 12, 900);
+  }
+
+  function fitResult() {
+    const text = resultEl.textContent || "";
+    if (!text) return;
+
+    if (finished) {
+      fitText(resultEl, text, 74, 12, 900);
+    } else {
+      fitText(resultEl, text, 30, 12, 400);
+    }
   }
 
   function displayExpression(value) {
@@ -510,6 +506,7 @@ body.light .button-tooltip {
 
       resultEl.textContent = expression || "0";
       resultEl.className = "result final";
+      fitResult();
       return;
     }
 
@@ -518,18 +515,19 @@ body.light .button-tooltip {
       ? displayExpression(expression)
       : "";
 
-    // تصغير العملية بعد تحديث النص
     fitHistory();
 
     if (!expression) {
       resultEl.textContent = "0";
       resultEl.className = "result preview";
+      fitResult();
       return;
     }
 
     try {
       resultEl.textContent = String(evaluateExpression(expression));
       resultEl.className = "result preview";
+      fitResult();
     } catch (error) {
       resultEl.textContent = "";
       resultEl.className = "result preview";
@@ -558,11 +556,7 @@ body.light .button-tooltip {
     }
 
     let answer = 1;
-
-    for (let i = 2; i <= n; i++) {
-      answer *= i;
-    }
-
+    for (let i = 2; i <= n; i++) answer *= i;
     return answer;
   }
 
@@ -575,7 +569,6 @@ body.light .button-tooltip {
 
       try {
         const value = evaluateExpression(repeatedExpression);
-
         previousExpression = repeatedExpression;
         expression = String(value);
         finished = true;
@@ -607,10 +600,10 @@ body.light .button-tooltip {
       expression = String(value);
       finished = true;
       render();
-
     } catch (error) {
       resultEl.textContent = "خطأ";
       resultEl.className = "result final";
+      fitResult();
     }
   }
 
@@ -627,9 +620,7 @@ body.light .button-tooltip {
       lastOperator = "";
       lastOperand = "";
       render();
-    }
-
-    else if (action === "delete") {
+    } else if (action === "delete") {
       if (finished) {
         expression = "";
         finished = false;
@@ -639,15 +630,10 @@ body.light .button-tooltip {
       } else {
         expression = expression.slice(0, -1);
       }
-
       render();
-    }
-
-    else if (action === "equals") {
+    } else if (action === "equals") {
       calculate();
-    }
-
-    else if (button.dataset.value !== undefined) {
+    } else if (button.dataset.value !== undefined) {
       append(button.dataset.value);
     }
   });
@@ -688,14 +674,11 @@ body.light .button-tooltip {
       if (operation === "sqrt") expression = String(Math.sqrt(number));
       if (operation === "square") expression = String(number * number);
       if (operation === "cube") expression = String(number * number * number);
-
       if (operation === "sin") expression = String(Math.sin(number * Math.PI / 180));
       if (operation === "cos") expression = String(Math.cos(number * Math.PI / 180));
       if (operation === "tan") expression = String(Math.tan(number * Math.PI / 180));
-
       if (operation === "log") expression = String(Math.log10(number));
       if (operation === "ln") expression = String(Math.log(number));
-
       if (operation === "percent") expression = String(number / 100);
       if (operation === "reciprocal") expression = String(1 / number);
       if (operation === "factorial") expression = String(factorial(number));
@@ -709,10 +692,10 @@ body.light .button-tooltip {
       lastOperator = "";
       lastOperand = "";
       render();
-
     } catch (error) {
       resultEl.textContent = "خطأ";
       resultEl.className = "result final";
+      fitResult();
       expression = "";
       finished = false;
     }
@@ -722,22 +705,18 @@ body.light .button-tooltip {
     document.body.classList.toggle("light");
 
     document.querySelector('meta[name="theme-color"]').content =
-      document.body.classList.contains("light")
-        ? "#fff"
-        : "#080808";
+      document.body.classList.contains("light") ? "#fff" : "#080808";
+
+    render();
   });
 
   document.addEventListener("keydown", event => {
     if (/^[0-9.+\-*/%()]$/.test(event.key)) {
       append(event.key);
-    }
-
-    else if (event.key === "Enter" || event.key === "=") {
+    } else if (event.key === "Enter" || event.key === "=") {
       event.preventDefault();
       calculate();
-    }
-
-    else if (event.key === "Backspace") {
+    } else if (event.key === "Backspace") {
       if (finished) {
         expression = "";
         finished = false;
@@ -747,11 +726,8 @@ body.light .button-tooltip {
       } else {
         expression = expression.slice(0, -1);
       }
-
       render();
-    }
-
-    else if (event.key === "Escape") {
+    } else if (event.key === "Escape") {
       expression = "";
       finished = false;
       previousExpression = "";
@@ -761,8 +737,10 @@ body.light .button-tooltip {
     }
   });
 
-  // إعادة ضبط حجم العملية عند تغيير حجم الشاشة
-  window.addEventListener("resize", fitHistory);
+  window.addEventListener("resize", () => {
+    fitHistory();
+    fitResult();
+  });
 
   render();
 })();
@@ -782,53 +760,35 @@ body.light .button-tooltip {
 
     if (button.dataset.value !== undefined) {
       const names = {
-        "+": "جمع",
-        "-": "طرح",
-        "*": "ضرب",
-        "/": "قسمة",
-        "%": "النسبة المئوية",
+        "+": "جمع", "-": "طرح", "*": "ضرب",
+        "/": "قسمة", "%": "النسبة المئوية",
         ".": "النقطة العشرية",
-        "0": "رقم صفر",
-        "1": "رقم واحد",
-        "2": "رقم اثنين",
-        "3": "رقم ثلاثة",
-        "4": "رقم أربعة",
-        "5": "رقم خمسة",
-        "6": "رقم ستة",
-        "7": "رقم سبعة",
-        "8": "رقم ثمانية",
-        "9": "رقم تسعة"
+        "0": "رقم صفر", "1": "رقم واحد",
+        "2": "رقم اثنين", "3": "رقم ثلاثة",
+        "4": "رقم أربعة", "5": "رقم خمسة",
+        "6": "رقم ستة", "7": "رقم سبعة",
+        "8": "رقم ثمانية", "9": "رقم تسعة"
       };
-
       return names[button.dataset.value] || button.textContent.trim();
     }
 
     if (button.dataset.sci) {
       const names = {
-        "(": "فتح قوس",
-        ")": "إغلاق قوس",
-        "sqrt": "الجذر التربيعي",
-        "square": "التربيع",
-        "cube": "التكعيب",
-        "sin": "جيب الزاوية",
-        "cos": "جيب التمام",
-        "tan": "الظل",
-        "log": "لوغاريتم",
-        "ln": "اللوغاريتم الطبيعي",
-        "pi": "باي",
-        "percent": "النسبة المئوية",
-        "reciprocal": "المقلوب",
-        "factorial": "المضروب"
+        "(": "فتح قوس", ")": "إغلاق قوس",
+        "sqrt": "الجذر التربيعي", "square": "التربيع",
+        "cube": "التكعيب", "sin": "جيب الزاوية",
+        "cos": "جيب التمام", "tan": "الظل",
+        "log": "لوغاريتم", "ln": "اللوغاريتم الطبيعي",
+        "pi": "باي", "percent": "النسبة المئوية",
+        "reciprocal": "المقلوب", "factorial": "المضروب"
       };
-
       return names[button.dataset.sci] || button.textContent.trim();
     }
 
     if (button.id === "themeToggle") return "تغيير لون الآلة";
     if (button.id === "advancedToggle") return "العمليات الحسابية";
 
-    return button.getAttribute("aria-label") ||
-      button.textContent.trim() || "زر";
+    return button.textContent.trim() || "زر";
   }
 
   function hideTooltip() {
