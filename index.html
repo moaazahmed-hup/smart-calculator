@@ -46,31 +46,27 @@ html, body {
   background: var(--bg);
   color: var(--text);
   font-family: Arial, sans-serif;
+  overflow: hidden;
 }
 
 body {
   min-height: 100vh;
   min-height: 100dvh;
-  display: block;
   padding: 0;
 }
 
 .app {
   width: 100%;
-  max-width: none;
   height: 100vh;
   height: 100dvh;
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 0;
+  max-width: none;
   padding:
     max(12px, env(safe-area-inset-top))
     clamp(12px, 2vw, 24px)
     max(12px, env(safe-area-inset-bottom));
   background: var(--panel);
   color: var(--text);
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -100,7 +96,7 @@ header {
 .screen {
   width: 100%;
   height: clamp(140px, 24vh, 260px);
-  min-height: 140px;
+  min-height: 110px;
   flex-shrink: 0;
   background: var(--display);
   color: var(--displayText);
@@ -114,7 +110,7 @@ header {
   margin-bottom: 12px;
 }
 
-/* سطر العملية ومؤشر الكتابة */
+/* العملية ومؤشر الكتابة */
 .history {
   display: block;
   width: 100%;
@@ -181,7 +177,7 @@ header {
   opacity: 1;
 }
 
-/* الزران بجانب بعض */
+/* زرا العمليات وتغيير اللون */
 .under {
   display: flex;
   justify-content: space-between;
@@ -214,33 +210,35 @@ header {
   transform: rotate(180deg);
 }
 
-/* العمليات العلمية */
+/* العمليات العلمية في مكانها الطبيعي */
 .advanced {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  display: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  transform: translateY(-7px);
-  transition: max-height .35s, opacity .25s, transform .25s;
   flex-shrink: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  max-height: none;
+  opacity: 1;
+  overflow: hidden;
+  transform: none;
 }
 
 .advanced.open {
-  max-height: 300px;
-  opacity: 1;
-  transform: translateY(0);
-  margin-bottom: 12px;
+  display: grid;
+  margin-bottom: 10px;
 }
 
 .advanced button {
-  min-height: 42px;
+  min-width: 0;
+  min-height: 0;
+  height: clamp(34px, 6.5vh, 55px);
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--key);
   color: var(--text);
-  font-size: 16px;
+  font-size: clamp(14px, 2.5vw, 19px);
   font-weight: bold;
   cursor: pointer;
 }
@@ -252,7 +250,7 @@ header {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-template-rows: repeat(5, minmax(0, 1fr));
-  gap: clamp(7px, 1.5vw, 14px);
+  gap: clamp(5px, 1.5vw, 14px);
   direction: ltr;
 }
 
@@ -266,12 +264,12 @@ button {
 .key {
   width: 100%;
   height: 100%;
-  min-height: 45px;
+  min-height: 0;
   border: 1.5px solid var(--line);
   border-radius: 17px;
   background: var(--key);
   color: var(--text);
-  font-size: clamp(23px, 4vw, 36px);
+  font-size: clamp(19px, 4vw, 36px);
   font-weight: bold;
   box-shadow: 0 3px 0 #8883;
   transition: transform .12s;
@@ -285,11 +283,11 @@ button {
 }
 
 .operator {
-  font-size: clamp(27px, 4vw, 38px);
+  font-size: clamp(23px, 4vw, 38px);
 }
 
 .multiply {
-  font-size: clamp(35px, 5vw, 48px);
+  font-size: clamp(30px, 5vw, 48px);
   font-weight: 900;
 }
 
@@ -312,7 +310,7 @@ button {
   height: 31px;
 }
 
-/* اسم الزر عند الضغط المطوّل */
+/* الضغط المطول */
 .button-tooltip {
   position: fixed;
   z-index: 99999;
@@ -335,7 +333,7 @@ body.light .button-tooltip {
   border-color: #000;
 }
 
-/* الشاشات الكبيرة */
+/* الكمبيوتر والتابلت */
 @media (min-width: 700px) {
   .app {
     padding: 24px;
@@ -355,8 +353,8 @@ body.light .button-tooltip {
   }
 
   .advanced button {
-    min-height: 52px;
-    font-size: 19px;
+    height: clamp(40px, 6vh, 60px);
+    font-size: 20px;
   }
 
   .small {
@@ -365,39 +363,23 @@ body.light .button-tooltip {
   }
 }
 
-/* الشاشات القصيرة */
-@media (max-height: 650px) {
-  .app {
-    padding-top: 6px;
-    padding-bottom: 6px;
-  }
-
-  header {
-    margin-bottom: 5px;
-    min-height: 25px;
-  }
-
+/* الشاشات القصيرة أو عند فتح العمليات */
+@media (max-height: 750px) {
   .screen {
-    height: 105px;
-    min-height: 105px;
-    margin-bottom: 6px;
-    padding: 8px;
-  }
-
-  .under {
-    margin-bottom: 5px;
+    height: clamp(100px, 20vh, 160px);
+    min-height: 95px;
   }
 
   .advanced.open {
-    margin-bottom: 5px;
+    margin-bottom: 6px;
   }
 
   .advanced button {
-    min-height: 30px;
+    height: clamp(30px, 5vh, 42px);
   }
 
-  .small {
-    padding: 7px;
+  .under {
+    margin-bottom: 6px;
   }
 }
 </style>
@@ -426,9 +408,9 @@ body.light .button-tooltip {
   <div class="result preview" id="result">0</div>
 </section>
 
-<!-- زر العمليات وزر تغيير اللون -->
+<!-- الزران بجانب بعض -->
 <div class="under">
-  <button class="small" id="advancedToggle">
+  <button class="small" id="advancedToggle" aria-expanded="false">
     عمليات حسابية <span class="arrow">⌄</span>
   </button>
 
@@ -458,7 +440,7 @@ body.light .button-tooltip {
   <button data-sci="factorial">n!</button>
 </section>
 
-<!-- أزرار الآلة الرئيسية -->
+<!-- أزرار الحاسبة العادية -->
 <section class="keys" id="keys">
 
   <button class="key clear" data-action="clear" title="مسح الكل">C</button>
@@ -513,7 +495,6 @@ body.light .button-tooltip {
   let lastOperator = "";
   let lastOperand = "";
 
-  // تصغير العملية الحسابية تلقائيًا
   function fitHistory() {
     if (finished) return;
 
@@ -540,7 +521,6 @@ body.light .button-tooltip {
     historyEl.style.fontSize = size + "px";
   }
 
-  // تصغير الناتج حتى يظهر بالكامل
   function fitResult() {
     const text = resultEl.textContent || "";
     const availableWidth = resultEl.clientWidth;
@@ -602,6 +582,18 @@ body.light .button-tooltip {
     return Number(value.toPrecision(12));
   }
 
+  // فتح وإغلاق العمليات دون تغيير مكان الحاسبة
+  function toggleAdvanced() {
+    const isOpen = advanced.classList.toggle("open");
+
+    advancedToggle.classList.toggle("open", isOpen);
+    advancedToggle.setAttribute("aria-expanded", String(isOpen));
+
+    // المتصفح يعيد توزيع مساحة الأزرار تلقائيًا
+  }
+
+  advancedToggle.addEventListener("click", toggleAdvanced);
+
   // تحديث الشاشة
   function render() {
     if (finished) {
@@ -656,7 +648,7 @@ body.light .button-tooltip {
     }
   }
 
-  // إدخال الرمز عند مكان المؤشر
+  // إضافة رمز في مكان المؤشر
   function append(value) {
     if (finished) {
       if (/[0-9.]/.test(value)) {
@@ -672,7 +664,7 @@ body.light .button-tooltip {
     const start = historyEl.selectionStart ?? expression.length;
     const end = historyEl.selectionEnd ?? start;
 
-    // منع تكرار علامات العمليات
+    // منع تكرار علامة العملية الحسابية
     const operators = ["+", "-", "*", "/"];
 
     if (operators.includes(value)) {
@@ -813,7 +805,7 @@ body.light .button-tooltip {
     render();
   });
 
-  // أزرار الآلة الرئيسية
+  // الأزرار الرئيسية
   document.getElementById("keys").addEventListener("click", event => {
     const button = event.target.closest("button");
     if (!button) return;
@@ -841,12 +833,6 @@ body.light .button-tooltip {
     else if (button.dataset.value !== undefined) {
       append(button.dataset.value);
     }
-  });
-
-  // فتح وإغلاق العمليات العلمية
-  advancedToggle.addEventListener("click", () => {
-    advanced.classList.toggle("open");
-    advancedToggle.classList.toggle("open");
   });
 
   // العمليات العلمية
@@ -911,7 +897,7 @@ body.light .button-tooltip {
     }
   });
 
-  // تغيير الخلفية بين الأسود والأبيض
+  // تغيير الخلفية
   document.getElementById("themeToggle").addEventListener("click", () => {
     document.body.classList.toggle("light");
 
@@ -955,6 +941,10 @@ body.light .button-tooltip {
     }
 
     else if (event.key === "Escape") {
+      advanced.classList.remove("open");
+      advancedToggle.classList.remove("open");
+      advancedToggle.setAttribute("aria-expanded", "false");
+
       expression = "";
       finished = false;
       previousExpression = "";
