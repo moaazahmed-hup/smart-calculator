@@ -40,42 +40,53 @@ body.light {
 
 html, body {
   margin: 0;
+  width: 100%;
+  height: 100%;
   min-height: 100%;
   background: var(--bg);
   color: var(--text);
   font-family: Arial, sans-serif;
-  transition: background .25s, color .25s;
 }
 
 body {
-  min-height: 100svh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: max(12px, env(safe-area-inset-top))
-           12px
-           max(12px, env(safe-area-inset-bottom));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: block;
+  padding: 0;
 }
 
 .app {
-  width: min(100%, 460px);
-  padding: 18px;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding:
+    max(12px, env(safe-area-inset-top))
+    clamp(12px, 2vw, 24px)
+    max(12px, env(safe-area-inset-bottom));
   background: var(--panel);
   color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: 27px;
-  box-shadow: 0 15px 45px #0003;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 17px;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+  min-height: 35px;
 }
 
 .brand {
-  font-size: 19px;
+  font-size: clamp(17px, 2.5vw, 23px);
   font-weight: 900;
   letter-spacing: .5px;
 }
@@ -85,10 +96,12 @@ header {
   opacity: .6;
 }
 
+/* شاشة العملية والناتج */
 .screen {
   width: 100%;
-  height: 190px;
-  min-height: 190px;
+  height: clamp(140px, 24vh, 260px);
+  min-height: 140px;
+  flex-shrink: 0;
   background: var(--display);
   color: var(--displayText);
   border: 1px solid var(--line);
@@ -98,10 +111,10 @@ header {
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
-  margin-bottom: 17px;
+  margin-bottom: 12px;
 }
 
-/* سطر العملية مع مؤشر قابل للتحريك */
+/* سطر العملية ومؤشر الكتابة */
 .history {
   display: block;
   width: 100%;
@@ -123,8 +136,8 @@ header {
   margin: 0;
   background: transparent;
   color: var(--displayText);
-  font-family: Arial, sans-serif;
   caret-color: var(--displayText);
+  font-family: Arial, sans-serif;
   user-select: text;
   -webkit-user-select: text;
 }
@@ -168,47 +181,115 @@ header {
   opacity: 1;
 }
 
-/* الأزرار */
+/* الزران بجانب بعض */
+.under {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  flex-shrink: 0;
+}
+
+.small {
+  flex: 1;
+  text-align: center;
+  padding: 11px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 13px;
+  background: var(--key);
+  color: var(--text);
+  font-weight: bold;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.arrow {
+  display: inline-block;
+  margin-right: 6px;
+  transition: .25s;
+}
+
+.small.open .arrow {
+  transform: rotate(180deg);
+}
+
+/* العمليات العلمية */
+.advanced {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(-7px);
+  transition: max-height .35s, opacity .25s, transform .25s;
+  flex-shrink: 0;
+}
+
+.advanced.open {
+  max-height: 300px;
+  opacity: 1;
+  transform: translateY(0);
+  margin-bottom: 12px;
+}
+
+.advanced button {
+  min-height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--key);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* أزرار الآلة الرئيسية */
 .keys {
+  flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: clamp(7px, 1.5vw, 14px);
   direction: ltr;
 }
 
 button {
   font-family: inherit;
-  cursor: pointer;
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
 }
 
 .key {
-  height: clamp(58px, 14vw, 76px);
+  width: 100%;
+  height: 100%;
+  min-height: 45px;
   border: 1.5px solid var(--line);
   border-radius: 17px;
   background: var(--key);
   color: var(--text);
-  font-size: clamp(22px, 6vw, 29px);
+  font-size: clamp(23px, 4vw, 36px);
   font-weight: bold;
   box-shadow: 0 3px 0 #8883;
   transition: transform .12s;
+  cursor: pointer;
 }
 
 .key:active,
 .small:active,
-.advanced button:active,
-.theme:active {
+.advanced button:active {
   transform: scale(.94);
 }
 
 .operator {
-  font-size: 31px;
+  font-size: clamp(27px, 4vw, 38px);
 }
 
 .multiply {
-  font-size: 43px;
+  font-size: clamp(35px, 5vw, 48px);
   font-weight: 900;
 }
 
@@ -231,72 +312,7 @@ button {
   height: 31px;
 }
 
-.under {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 12px;
-}
-
-.small {
-  padding: 11px 14px;
-  border: 1.5px solid var(--line);
-  border-radius: 13px;
-  background: var(--key);
-  color: var(--text);
-  font-weight: bold;
-  font-size: 13px;
-}
-
-.arrow {
-  display: inline-block;
-  margin-right: 6px;
-  transition: .25s;
-}
-
-.small.open .arrow {
-  transform: rotate(180deg);
-}
-
-.advanced {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  transform: translateY(-7px);
-  transition: max-height .35s, opacity .25s, transform .25s;
-}
-
-.advanced.open {
-  max-height: 300px;
-  opacity: 1;
-  transform: translateY(0);
-  margin-top: 12px;
-}
-
-.advanced button {
-  min-height: 47px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--key);
-  color: var(--text);
-  font-size: 16px;
-  font-weight: bold;
-}
-
-.theme {
-  width: 100%;
-  margin-top: 12px;
-  padding: 14px;
-  border-radius: 14px;
-  border: 1.5px solid var(--line);
-  background: var(--key);
-  color: var(--text);
-  font-weight: 900;
-  letter-spacing: 1px;
-}
-
+/* اسم الزر عند الضغط المطوّل */
 .button-tooltip {
   position: fixed;
   z-index: 99999;
@@ -319,33 +335,69 @@ body.light .button-tooltip {
   border-color: #000;
 }
 
+/* الشاشات الكبيرة */
 @media (min-width: 700px) {
   .app {
-    width: 420px;
-  }
-
-  .key {
-    height: 68px;
-  }
-}
-
-@media (max-height: 680px) {
-  body {
-    align-items: flex-start;
-  }
-
-  .app {
-    padding: 10px;
+    padding: 24px;
   }
 
   .screen {
-    height: 190px;
-    min-height: 190px;
-    margin-bottom: 10px;
+    height: 28vh;
+    max-height: 300px;
+  }
+
+  .keys {
+    gap: 14px;
   }
 
   .key {
-    height: 54px;
+    border-radius: 20px;
+  }
+
+  .advanced button {
+    min-height: 52px;
+    font-size: 19px;
+  }
+
+  .small {
+    font-size: 15px;
+    padding: 13px 18px;
+  }
+}
+
+/* الشاشات القصيرة */
+@media (max-height: 650px) {
+  .app {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  header {
+    margin-bottom: 5px;
+    min-height: 25px;
+  }
+
+  .screen {
+    height: 105px;
+    min-height: 105px;
+    margin-bottom: 6px;
+    padding: 8px;
+  }
+
+  .under {
+    margin-bottom: 5px;
+  }
+
+  .advanced.open {
+    margin-bottom: 5px;
+  }
+
+  .advanced button {
+    min-height: 30px;
+  }
+
+  .small {
+    padding: 7px;
   }
 }
 </style>
@@ -359,6 +411,7 @@ body.light .button-tooltip {
   <div class="version">STANDARD • SCIENTIFIC</div>
 </header>
 
+<!-- شاشة العملية والناتج -->
 <section class="screen">
   <input
     class="history"
@@ -373,6 +426,39 @@ body.light .button-tooltip {
   <div class="result preview" id="result">0</div>
 </section>
 
+<!-- زر العمليات وزر تغيير اللون -->
+<div class="under">
+  <button class="small" id="advancedToggle">
+    عمليات حسابية <span class="arrow">⌄</span>
+  </button>
+
+  <button class="small" id="themeToggle">
+    تغيير اللون
+  </button>
+</div>
+
+<!-- العمليات العلمية -->
+<section class="advanced" id="advanced">
+  <button data-sci="(">(</button>
+  <button data-sci=")">)</button>
+  <button data-sci="sqrt">√</button>
+  <button data-sci="square">x²</button>
+
+  <button data-sci="cube">x³</button>
+  <button data-sci="sin">sin</button>
+  <button data-sci="cos">cos</button>
+  <button data-sci="tan">tan</button>
+
+  <button data-sci="log">log</button>
+  <button data-sci="ln">ln</button>
+  <button data-sci="pi">π</button>
+  <button data-sci="percent">٪</button>
+
+  <button data-sci="reciprocal">1/x</button>
+  <button data-sci="factorial">n!</button>
+</section>
+
+<!-- أزرار الآلة الرئيسية -->
 <section class="keys" id="keys">
 
   <button class="key clear" data-action="clear" title="مسح الكل">C</button>
@@ -411,34 +497,6 @@ body.light .button-tooltip {
   <button class="key equals" data-action="equals">=</button>
 
 </section>
-
-<div class="under">
-  <button class="small" id="advancedToggle">
-    عمليات حسابية <span class="arrow">⌄</span>
-  </button>
-</div>
-
-<section class="advanced" id="advanced">
-  <button data-sci="(">(</button>
-  <button data-sci=")">)</button>
-  <button data-sci="sqrt">√</button>
-  <button data-sci="square">x²</button>
-
-  <button data-sci="cube">x³</button>
-  <button data-sci="sin">sin</button>
-  <button data-sci="cos">cos</button>
-  <button data-sci="tan">tan</button>
-
-  <button data-sci="log">log</button>
-  <button data-sci="ln">ln</button>
-  <button data-sci="pi">π</button>
-  <button data-sci="percent">٪</button>
-
-  <button data-sci="reciprocal">1/x</button>
-  <button data-sci="factorial">n!</button>
-</section>
-
-<button class="theme" id="themeToggle">تغيير لون الآلة</button>
 
 </main>
 
@@ -516,6 +574,13 @@ body.light .button-tooltip {
       .replace(/-/g, "−");
   }
 
+  function internalExpression(value) {
+    return value
+      .replace(/×/g, "*")
+      .replace(/÷/g, "/")
+      .replace(/−/g, "-");
+  }
+
   function evaluateExpression(source) {
     let exp = source.replace(
       /(\d+(?:\.\d+)?)%/g,
@@ -537,7 +602,7 @@ body.light .button-tooltip {
     return Number(value.toPrecision(12));
   }
 
-  // تحديث الشاشة مع الحفاظ على مكان المؤشر
+  // تحديث الشاشة
   function render() {
     if (finished) {
       historyEl.value = previousExpression
@@ -562,7 +627,6 @@ body.light .button-tooltip {
 
     if (historyEl.value !== shownExpression) {
       const oldPosition = historyEl.selectionStart ?? shownExpression.length;
-
       historyEl.value = shownExpression;
 
       const newPosition = Math.min(oldPosition, shownExpression.length);
@@ -592,7 +656,7 @@ body.light .button-tooltip {
     }
   }
 
-  // قراءة مكان المؤشر وإضافة الرمز فيه
+  // إدخال الرمز عند مكان المؤشر
   function append(value) {
     if (finished) {
       if (/[0-9.]/.test(value)) {
@@ -608,7 +672,7 @@ body.light .button-tooltip {
     const start = historyEl.selectionStart ?? expression.length;
     const end = historyEl.selectionEnd ?? start;
 
-    // منع تكرار علامة العملية الحسابية
+    // منع تكرار علامات العمليات
     const operators = ["+", "-", "*", "/"];
 
     if (operators.includes(value)) {
@@ -621,7 +685,6 @@ body.light .button-tooltip {
       }
     }
 
-    // إدخال الرمز عند مكان المؤشر
     expression =
       expression.slice(0, start) +
       value +
@@ -635,7 +698,7 @@ body.light .button-tooltip {
     historyEl.setSelectionRange(newPosition, newPosition);
   }
 
-  // حذف الرمز الموجود قبل المؤشر أو النص المحدد
+  // حذف من مكان المؤشر
   function deleteAtCursor() {
     if (finished) {
       expression = "";
@@ -686,6 +749,7 @@ body.light .button-tooltip {
     return answer;
   }
 
+  // الحساب
   function calculate() {
     if (finished) {
       if (!lastOperator || lastOperand === "") return;
@@ -713,7 +777,6 @@ body.light .button-tooltip {
     try {
       const clean = expression.replace(/\s/g, "");
 
-      // لا نحسب لو آخر رمز عملية حسابية
       if (/[+\-*/.]$/.test(clean)) return;
 
       const match = clean.match(/^(.*)([+\-*/])(\d+(?:\.\d+)?)$/);
@@ -740,11 +803,11 @@ body.light .button-tooltip {
     }
   }
 
-  // لو المستخدم كتب أو عدّل من المؤشر
+  // الكتابة اليدوية والتعديل من المؤشر
   historyEl.addEventListener("input", () => {
     if (finished) return;
 
-    expression = historyEl.value;
+    expression = internalExpression(historyEl.value);
     lastOperator = "";
     lastOperand = "";
     render();
@@ -780,6 +843,7 @@ body.light .button-tooltip {
     }
   });
 
+  // فتح وإغلاق العمليات العلمية
   advancedToggle.addEventListener("click", () => {
     advanced.classList.toggle("open");
     advancedToggle.classList.toggle("open");
@@ -847,7 +911,7 @@ body.light .button-tooltip {
     }
   });
 
-  // تغيير الوضع
+  // تغيير الخلفية بين الأسود والأبيض
   document.getElementById("themeToggle").addEventListener("click", () => {
     document.body.classList.toggle("light");
 
@@ -965,7 +1029,7 @@ body.light .button-tooltip {
       return names[button.dataset.sci] || button.textContent.trim();
     }
 
-    if (button.id === "themeToggle") return "تغيير لون الآلة";
+    if (button.id === "themeToggle") return "تغيير اللون";
     if (button.id === "advancedToggle") return "العمليات الحسابية";
 
     return button.textContent.trim() || "زر";
