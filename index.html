@@ -11,1089 +11,1076 @@
 <title>Smart Calculator</title>
 
 <style>
-* {
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#080808;--panel:#080808;--key:#080808;--line:#fff;--text:#fff;--display:#080808;--displayText:#fff;--accent:#fff}
+body.light{--bg:#fff;--panel:#fff;--key:#fff;--line:#080808;--text:#080808;--display:#fff;--displayText:#000;--accent:#080808}
+html,body{margin:0;width:100%;height:100%;min-height:100%;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;overflow:hidden}
+body{min-height:100vh;min-height:100dvh;padding:0}
+button,input{font-family:inherit}
+button{touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
+.app{width:100%;height:100vh;height:100dvh;min-height:0;max-width:none;padding:max(12px,env(safe-area-inset-top)) clamp(12px,2vw,24px) max(12px,env(safe-area-inset-bottom));background:var(--panel);color:var(--text);display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-shrink:0;min-height:35px}
+.brand{font-size:clamp(17px,2.5vw,23px);font-weight:900;letter-spacing:.5px}
+.version{font-size:10px;opacity:.6}
+.screen{width:100%;height:clamp(140px,24vh,260px);min-height:110px;flex-shrink:0;background:var(--display);color:var(--displayText);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;margin-bottom:12px}
+.history{display:block;width:100%;min-width:0;min-height:0;flex:1;text-align:right;direction:ltr;font-size:40px;font-weight:900;line-height:1.15;opacity:1;white-space:nowrap;overflow-x:auto;overflow-y:hidden;border:0;outline:none;padding:0;margin:0;background:transparent;color:var(--displayText);caret-color:var(--displayText);font-family:Arial,sans-serif;user-select:text;-webkit-user-select:text}
+.history.finished{flex:1;min-height:0;font-size:18px!important;font-weight:normal;opacity:.4;pointer-events:none}
+.history::-webkit-scrollbar{display:none}
+.result{display:block;width:100%;min-width:0;flex-shrink:0;text-align:right;direction:ltr;white-space:nowrap;overflow:hidden;text-overflow:clip;font-size:28px;font-weight:normal;opacity:.55;transition:font-size .2s,opacity .25s}
+.result.final{font-weight:900;opacity:1}
+.under{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;flex-shrink:0}
+.small{flex:1;min-width:0;text-align:center;padding:11px 6px;border:1.5px solid var(--line);border-radius:13px;background:var(--key);color:var(--text);font-weight:bold;font-size:clamp(10px,2.7vw,13px)}
+.arrow{display:inline-block;margin-right:6px;transition:.25s}
+.small.open .arrow{transform:rotate(180deg)}
+.advanced{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex-shrink:0;width:100%;margin:0;padding:0;max-height:none;opacity:1;overflow:hidden;transform:none}
+.advanced.open{display:grid;margin-bottom:10px}
+.advanced button{min-width:0;min-height:0;height:clamp(34px,6.5vh,55px);border:1px solid var(--line);border-radius:12px;background:var(--key);color:var(--text);font-size:clamp(14px,2.5vw,19px);font-weight:bold}
+.keys{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:clamp(5px,1.5vw,14px);direction:ltr}
+.key{width:100%;height:100%;min-height:0;border:1.5px solid var(--line);border-radius:17px;background:var(--key);color:var(--text);font-size:clamp(19px,4vw,36px);font-weight:bold;box-shadow:0 3px 0 #8883;transition:transform .12s}
+.key:active,.small:active,.advanced button:active,.action-btn:active{transform:scale(.94)}
+.operator{font-size:clamp(23px,4vw,38px)}
+.multiply{font-size:clamp(30px,5vw,48px);font-weight:900}
+.zero{grid-column:span 2}
+.equals{background:var(--accent);color:var(--bg);font-weight:900}
+.clear{font-size:22px}
+.delete svg{width:31px;height:31px}
+.button-tooltip{position:fixed;z-index:99999;background:#222;color:#fff;padding:10px 16px;border-radius:11px;font-size:14px;font-weight:bold;pointer-events:none;box-shadow:0 4px 15px #0008;transform:translateX(-50%);white-space:nowrap;border:1px solid #888}
+body.light .button-tooltip{background:#fff;color:#000;border-color:#000}
+
+/* الصفحات الإضافية */
+.page{position:fixed;inset:0;z-index:1000;background:var(--bg);color:var(--text);padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));display:none;flex-direction:column;gap:12px;overflow:auto}
+.page.show{display:flex}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.page-title{font-size:21px;font-weight:900}
+.page-content{width:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.action-btn{border:1px solid var(--line);background:var(--key);color:var(--text);border-radius:12px;padding:10px 13px;font-weight:bold}
+.action-btn.primary{background:var(--accent);color:var(--bg)}
+.panel{border:1px solid var(--line);border-radius:15px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.panel input{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);outline:none}
+.muted{opacity:.65;font-size:13px;line-height:1.6}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{border:1px solid #8888;border-radius:12px;padding:11px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.item-main{min-width:0;overflow-wrap:anywhere}
+.item-actions{display:flex;gap:6px;flex-shrink:0}
+.item-actions button{padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--key);color:var(--text)}
+.notice{padding:10px;border-radius:10px;background:#7772;line-height:1.6;font-size:13px;overflow-wrap:anywhere}
+.hidden-file{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+
+@media(min-width:700px){
+.app{padding:24px}
+.screen{height:28vh;max-height:300px}
+.keys{gap:14px}
+.key{border-radius:20px}
+.advanced button{height:clamp(40px,6vh,60px);font-size:20px}
+.small{font-size:14px;padding:13px 7px}
 }
-
-:root {
-  --bg: #080808;
-  --panel: #080808;
-  --key: #080808;
-  --line: #fff;
-  --text: #fff;
-  --display: #080808;
-  --displayText: #fff;
-  --accent: #fff;
-}
-
-body.light {
-  --bg: #fff;
-  --panel: #fff;
-  --key: #fff;
-  --line: #080808;
-  --text: #080808;
-  --display: #fff;
-  --displayText: #000;
-  --accent: #080808;
-}
-
-html, body {
-  margin: 0;
-  width: 100%;
-  height: 100%;
-  min-height: 100%;
-  background: var(--bg);
-  color: var(--text);
-  font-family: Arial, sans-serif;
-  overflow: hidden;
-}
-
-body {
-  min-height: 100vh;
-  min-height: 100dvh;
-  padding: 0;
-}
-
-.app {
-  width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  min-height: 0;
-  max-width: none;
-  padding:
-    max(12px, env(safe-area-inset-top))
-    clamp(12px, 2vw, 24px)
-    max(12px, env(safe-area-inset-bottom));
-  background: var(--panel);
-  color: var(--text);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-  flex-shrink: 0;
-  min-height: 35px;
-}
-
-.brand {
-  font-size: clamp(17px, 2.5vw, 23px);
-  font-weight: 900;
-  letter-spacing: .5px;
-}
-
-.version {
-  font-size: 10px;
-  opacity: .6;
-}
-
-/* شاشة العملية والناتج */
-.screen {
-  width: 100%;
-  height: clamp(140px, 24vh, 260px);
-  min-height: 110px;
-  flex-shrink: 0;
-  background: var(--display);
-  color: var(--displayText);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
-  margin-bottom: 12px;
-}
-
-/* العملية ومؤشر الكتابة */
-.history {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-  flex: 1;
-  text-align: right;
-  direction: ltr;
-  font-size: 40px;
-  font-weight: 900;
-  line-height: 1.15;
-  opacity: 1;
-  white-space: nowrap;
-  overflow-x: auto;
-  overflow-y: hidden;
-  border: 0;
-  outline: none;
-  padding: 0;
-  margin: 0;
-  background: transparent;
-  color: var(--displayText);
-  caret-color: var(--displayText);
-  font-family: Arial, sans-serif;
-  user-select: text;
-  -webkit-user-select: text;
-}
-
-.history::-webkit-scrollbar {
-  display: none;
-}
-
-.history.finished {
-  flex: 1;
-  min-height: 0;
-  font-size: 18px !important;
-  font-weight: normal;
-  opacity: .4;
-  pointer-events: none;
-}
-
-/* الناتج */
-.result {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  flex-shrink: 0;
-  text-align: right;
-  direction: ltr;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: clip;
-  font-size: 28px;
-  font-weight: normal;
-  opacity: .55;
-  transition: font-size .2s, opacity .25s;
-}
-
-.result.preview {
-  opacity: .55;
-}
-
-.result.final {
-  font-weight: 900;
-  opacity: 1;
-}
-
-/* زرا العمليات وتغيير اللون */
-.under {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 10px;
-  flex-shrink: 0;
-}
-
-.small {
-  flex: 1;
-  text-align: center;
-  padding: 11px 14px;
-  border: 1.5px solid var(--line);
-  border-radius: 13px;
-  background: var(--key);
-  color: var(--text);
-  font-weight: bold;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.arrow {
-  display: inline-block;
-  margin-right: 6px;
-  transition: .25s;
-}
-
-.small.open .arrow {
-  transform: rotate(180deg);
-}
-
-/* العمليات العلمية في مكانها الطبيعي */
-.advanced {
-  display: none;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  flex-shrink: 0;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  max-height: none;
-  opacity: 1;
-  overflow: hidden;
-  transform: none;
-}
-
-.advanced.open {
-  display: grid;
-  margin-bottom: 10px;
-}
-
-.advanced button {
-  min-width: 0;
-  min-height: 0;
-  height: clamp(34px, 6.5vh, 55px);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--key);
-  color: var(--text);
-  font-size: clamp(14px, 2.5vw, 19px);
-  font-weight: bold;
-  cursor: pointer;
-}
-
-/* أزرار الآلة الرئيسية */
-.keys {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(5, minmax(0, 1fr));
-  gap: clamp(5px, 1.5vw, 14px);
-  direction: ltr;
-}
-
-button {
-  font-family: inherit;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.key {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  border: 1.5px solid var(--line);
-  border-radius: 17px;
-  background: var(--key);
-  color: var(--text);
-  font-size: clamp(19px, 4vw, 36px);
-  font-weight: bold;
-  box-shadow: 0 3px 0 #8883;
-  transition: transform .12s;
-  cursor: pointer;
-}
-
-.key:active,
-.small:active,
-.advanced button:active {
-  transform: scale(.94);
-}
-
-.operator {
-  font-size: clamp(23px, 4vw, 38px);
-}
-
-.multiply {
-  font-size: clamp(30px, 5vw, 48px);
-  font-weight: 900;
-}
-
-.zero {
-  grid-column: span 2;
-}
-
-.equals {
-  background: var(--accent);
-  color: var(--bg);
-  font-weight: 900;
-}
-
-.clear {
-  font-size: 22px;
-}
-
-.delete svg {
-  width: 31px;
-  height: 31px;
-}
-
-/* الضغط المطول */
-.button-tooltip {
-  position: fixed;
-  z-index: 99999;
-  background: #222;
-  color: #fff;
-  padding: 10px 16px;
-  border-radius: 11px;
-  font-size: 14px;
-  font-weight: bold;
-  pointer-events: none;
-  box-shadow: 0 4px 15px #0008;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  border: 1px solid #888;
-}
-
-body.light .button-tooltip {
-  background: #fff;
-  color: #000;
-  border-color: #000;
-}
-
-/* الكمبيوتر والتابلت */
-@media (min-width: 700px) {
-  .app {
-    padding: 24px;
-  }
-
-  .screen {
-    height: 28vh;
-    max-height: 300px;
-  }
-
-  .keys {
-    gap: 14px;
-  }
-
-  .key {
-    border-radius: 20px;
-  }
-
-  .advanced button {
-    height: clamp(40px, 6vh, 60px);
-    font-size: 20px;
-  }
-
-  .small {
-    font-size: 15px;
-    padding: 13px 18px;
-  }
-}
-
-/* الشاشات القصيرة أو عند فتح العمليات */
-@media (max-height: 750px) {
-  .screen {
-    height: clamp(100px, 20vh, 160px);
-    min-height: 95px;
-  }
-
-  .advanced.open {
-    margin-bottom: 6px;
-  }
-
-  .advanced button {
-    height: clamp(30px, 5vh, 42px);
-  }
-
-  .under {
-    margin-bottom: 6px;
-  }
+@media(max-height:750px){
+.screen{height:clamp(100px,20vh,160px);min-height:95px}
+.advanced.open{margin-bottom:6px}
+.advanced button{height:clamp(30px,5vh,42px)}
+.under{margin-bottom:6px}
 }
 </style>
 </head>
 
 <body>
-<main class="app">
+<main class="app" id="calculator">
 
 <header>
-  <div class="brand">SMART CALCULATOR</div>
-  <div class="version">STANDARD • SCIENTIFIC</div>
+<div class="brand">SMART CALCULATOR</div>
+<div class="version">STANDARD • SCIENTIFIC</div>
 </header>
 
-<!-- شاشة العملية والناتج -->
 <section class="screen">
-  <input
-    class="history"
-    id="history"
-    type="text"
-    inputmode="none"
-    autocomplete="off"
-    autocorrect="off"
-    spellcheck="false"
-    aria-label="العملية الحسابية"
-  >
-  <div class="result preview" id="result">0</div>
+<input class="history" id="history" type="text" inputmode="none" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="العملية الحسابية">
+<div class="result" id="result">0</div>
 </section>
 
-<!-- الزران بجانب بعض -->
 <div class="under">
-  <button class="small" id="advancedToggle" aria-expanded="false">
-    عمليات حسابية <span class="arrow">⌄</span>
-  </button>
-
-  <button class="small" id="themeToggle">
-    تغيير اللون
-  </button>
+<button class="small" id="advancedToggle" aria-expanded="false">عمليات حسابية <span class="arrow">⌄</span></button>
+<button class="small" id="historyOpen">سجل العمليات</button>
+<button class="small" id="vaultOpen">الخزنة</button>
+<button class="small" id="themeToggle">تغيير اللون</button>
 </div>
 
-<!-- العمليات العلمية -->
 <section class="advanced" id="advanced">
-  <button data-sci="(">(</button>
-  <button data-sci=")">)</button>
-  <button data-sci="sqrt">√</button>
-  <button data-sci="square">x²</button>
-
-  <button data-sci="cube">x³</button>
-  <button data-sci="sin">sin</button>
-  <button data-sci="cos">cos</button>
-  <button data-sci="tan">tan</button>
-
-  <button data-sci="log">log</button>
-  <button data-sci="ln">ln</button>
-  <button data-sci="pi">π</button>
-  <button data-sci="percent">٪</button>
-
-  <button data-sci="reciprocal">1/x</button>
-  <button data-sci="factorial">n!</button>
+<button data-sci="(">(</button>
+<button data-sci=")">)</button>
+<button data-sci="sqrt">√</button>
+<button data-sci="square">x²</button>
+<button data-sci="cube">x³</button>
+<button data-sci="sin">sin</button>
+<button data-sci="cos">cos</button>
+<button data-sci="tan">tan</button>
+<button data-sci="log">log</button>
+<button data-sci="ln">ln</button>
+<button data-sci="pi">π</button>
+<button data-sci="percent">٪</button>
+<button data-sci="reciprocal">1/x</button>
+<button data-sci="factorial">n!</button>
 </section>
 
-<!-- أزرار الحاسبة العادية -->
 <section class="keys" id="keys">
-
-  <button class="key clear" data-action="clear" title="مسح الكل">C</button>
-
-  <button class="key delete" data-action="delete" title="حذف آخر رقم" aria-label="حذف">
-    <svg viewBox="0 0 40 40" fill="none">
-      <path d="M15 7H34V33H15L4 20L15 7Z"
-        stroke="currentColor" stroke-width="2.4"
-        stroke-linejoin="round"/>
-      <path d="M19 15L29 25M29 15L19 25"
-        stroke="currentColor" stroke-width="2.4"
-        stroke-linecap="round"/>
-    </svg>
-  </button>
-
-  <button class="key operator" data-value="%" title="النسبة المئوية">%</button>
-  <button class="key operator" data-value="/" title="قسمة">÷</button>
-
-  <button class="key" data-value="7">7</button>
-  <button class="key" data-value="8">8</button>
-  <button class="key" data-value="9">9</button>
-  <button class="key operator multiply" data-value="*" title="ضرب">×</button>
-
-  <button class="key" data-value="4">4</button>
-  <button class="key" data-value="5">5</button>
-  <button class="key" data-value="6">6</button>
-  <button class="key operator" data-value="-">−</button>
-
-  <button class="key" data-value="1">1</button>
-  <button class="key" data-value="2">2</button>
-  <button class="key" data-value="3">3</button>
-  <button class="key operator" data-value="+">+</button>
-
-  <button class="key zero" data-value="0">0</button>
-  <button class="key" data-value=".">.</button>
-  <button class="key equals" data-action="equals">=</button>
-
+<button class="key clear" data-action="clear" title="مسح الكل">C</button>
+<button class="key delete" data-action="delete" title="حذف آخر رقم" aria-label="حذف">
+<svg viewBox="0 0 40 40" fill="none">
+<path d="M15 7H34V33H15L4 20L15 7Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M19 15L29 25M29 15L19 25" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
+</button>
+<button class="key operator" data-value="%">%</button>
+<button class="key operator" data-value="/">÷</button>
+<button class="key" data-value="7">7</button>
+<button class="key" data-value="8">8</button>
+<button class="key" data-value="9">9</button>
+<button class="key operator multiply" data-value="*">×</button>
+<button class="key" data-value="4">4</button>
+<button class="key" data-value="5">5</button>
+<button class="key" data-value="6">6</button>
+<button class="key operator" data-value="-">−</button>
+<button class="key" data-value="1">1</button>
+<button class="key" data-value="2">2</button>
+<button class="key" data-value="3">3</button>
+<button class="key operator" data-value="+">+</button>
+<button class="key zero" data-value="0">0</button>
+<button class="key" data-value=".">.</button>
+<button class="key equals" data-action="equals">=</button>
 </section>
-
 </main>
 
+<!-- سجل العمليات -->
+<section class="page" id="historyPage" aria-label="سجل العمليات">
+<div class="page-head">
+<div class="page-title">سجل العمليات</div>
+<button class="action-btn" data-close="historyPage">رجوع</button>
+</div>
+<div class="page-content">
+<div class="panel">
+<div class="muted">آخر 100 عملية محفوظة على هذا الجهاز.</div>
+<button class="action-btn" id="clearHistory">مسح السجل بالكامل</button>
+</div>
+<div class="list" id="historyList"></div>
+</div>
+</section>
+
+<!-- الخزنة -->
+<section class="page" id="vaultPage" aria-label="الخزنة">
+<div class="page-head">
+<div class="page-title">الخزنة الخاصة</div>
+<button class="action-btn" data-close="vaultPage">رجوع</button>
+</div>
+<div class="page-content" id="vaultContent"></div>
+</section>
+
 <script>
+/* الآلة الحاسبة وسجل العمليات */
 (() => {
-  const resultEl = document.getElementById("result");
-  const historyEl = document.getElementById("history");
-  const advanced = document.getElementById("advanced");
-  const advancedToggle = document.getElementById("advancedToggle");
+  const $=id=>document.getElementById(id);
+  const resultEl=$("result"),historyEl=$("history"),advanced=$("advanced"),advancedToggle=$("advancedToggle");
+  let expression="",finished=false,previousExpression="",lastOperator="",lastOperand="";
+  const HISTORY_KEY="smartCalculatorHistoryV3";
+  let calcHistory=loadHistory();
 
-  let expression = "";
-  let finished = false;
-  let previousExpression = "";
-  let lastOperator = "";
-  let lastOperand = "";
+  function loadHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]")}catch{return []}}
+  function saveHistory(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(calcHistory.slice(0,100)))}catch{}}
+  function addHistory(expr,value){calcHistory.unshift({expr,value:String(value),time:Date.now()});calcHistory=calcHistory.slice(0,100);saveHistory()}
+  function displayExpression(v){return v.replace(/\*/g,"×").replace(/\//g,"÷").replace(/-/g,"−")}
+  function internalExpression(v){return v.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-")}
 
-  function fitHistory() {
-    if (finished) return;
-
-    const text = historyEl.value || "";
-    const availableWidth = historyEl.clientWidth;
-
-    if (!text || !availableWidth) return;
-
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
-
-    let size = 40;
-
-    while (size > 8) {
-      ctx.font = `900 ${size}px Arial`;
-
-      if (ctx.measureText(text).width <= availableWidth - 10) {
-        break;
-      }
-
-      size--;
-    }
-
-    historyEl.style.fontSize = size + "px";
-  }
-
-  function fitResult() {
-    const text = resultEl.textContent || "";
-    const availableWidth = resultEl.clientWidth;
-
-    if (!text || !availableWidth) return;
-
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
-
-    let size = finished ? 74 : 28;
-    const minSize = 8;
-    const weight = finished ? 900 : 400;
-
-    while (size > minSize) {
-      ctx.font = `${weight} ${size}px Arial`;
-
-      if (ctx.measureText(text).width <= availableWidth - 10) {
-        break;
-      }
-
-      size--;
-    }
-
-    resultEl.style.fontSize = size + "px";
-  }
-
-  function displayExpression(value) {
-    return value
-      .replace(/\*/g, "×")
-      .replace(/\//g, "÷")
-      .replace(/-/g, "−");
-  }
-
-  function internalExpression(value) {
-    return value
-      .replace(/×/g, "*")
-      .replace(/÷/g, "/")
-      .replace(/−/g, "-");
-  }
-
-  function evaluateExpression(source) {
-    let exp = source.replace(
-      /(\d+(?:\.\d+)?)%/g,
-      "($1/100)"
-    );
-
-    if (!/^[0-9+\-*/().\s]+$/.test(exp)) {
-      throw Error("غير صالح");
-    }
-
-    const value = Function(
-      '"use strict"; return (' + exp + ')'
-    )();
-
-    if (!Number.isFinite(value)) {
-      throw Error("غير صالح");
-    }
-
+  function evaluateExpression(source){
+    let exp=source.replace(/(\d+(?:\.\d+)?)%/g,"($1/100)");
+    if(!/^[0-9+\-*/().\s]+$/.test(exp))throw Error("غير صالح");
+    const value=Function('"use strict"; return ('+exp+')')();
+    if(!Number.isFinite(value))throw Error("غير صالح");
     return Number(value.toPrecision(12));
   }
 
-  // فتح وإغلاق العمليات دون تغيير مكان الحاسبة
-  function toggleAdvanced() {
-    const isOpen = advanced.classList.toggle("open");
-
-    advancedToggle.classList.toggle("open", isOpen);
-    advancedToggle.setAttribute("aria-expanded", String(isOpen));
-
-    // المتصفح يعيد توزيع مساحة الأزرار تلقائيًا
+  function fit(el,text,start,weight){
+    if(!text)return;
+    const c=document.createElement("canvas"),ctx=c.getContext("2d");
+    let size=start;
+    while(size>8){
+      ctx.font=`${weight} ${size}px Arial`;
+      if(ctx.measureText(text).width<=el.clientWidth-10)break;
+      size--;
+    }
+    el.style.fontSize=size+"px";
   }
 
-  advancedToggle.addEventListener("click", toggleAdvanced);
-
-  // تحديث الشاشة
-  function render() {
-    if (finished) {
-      historyEl.value = previousExpression
-        ? displayExpression(previousExpression)
-        : "";
-
-      historyEl.className = "history finished";
-      historyEl.style.fontSize = "";
-      historyEl.readOnly = true;
-
-      resultEl.textContent = expression || "0";
-      resultEl.className = "result final";
-
-      fitResult();
+  function render(){
+    if(finished){
+      historyEl.value=previousExpression?displayExpression(previousExpression):"";
+      historyEl.className="history finished";
+      historyEl.style.fontSize="";
+      historyEl.readOnly=true;
+      resultEl.textContent=expression||"0";
+      resultEl.className="result final";
+      fit(resultEl,resultEl.textContent,74,900);
       return;
     }
 
-    historyEl.readOnly = false;
-    historyEl.className = "history";
+    historyEl.readOnly=false;
+    historyEl.className="history";
+    const shown=displayExpression(expression);
 
-    const shownExpression = displayExpression(expression);
-
-    if (historyEl.value !== shownExpression) {
-      const oldPosition = historyEl.selectionStart ?? shownExpression.length;
-      historyEl.value = shownExpression;
-
-      const newPosition = Math.min(oldPosition, shownExpression.length);
-
-      try {
-        historyEl.setSelectionRange(newPosition, newPosition);
-      } catch (error) {}
+    if(historyEl.value!==shown){
+      const pos=Math.min(historyEl.selectionStart??shown.length,shown.length);
+      historyEl.value=shown;
+      try{historyEl.setSelectionRange(pos,pos)}catch{}
     }
 
-    fitHistory();
+    fit(historyEl,shown,40,900);
 
-    if (!expression) {
-      resultEl.textContent = "0";
-      resultEl.className = "result preview";
-      fitResult();
+    if(!expression){
+      resultEl.textContent="0";
+      resultEl.className="result";
+      fit(resultEl,"0",28,400);
       return;
     }
 
-    try {
-      resultEl.textContent = String(evaluateExpression(expression));
-      resultEl.className = "result preview";
-      fitResult();
-    } catch (error) {
-      resultEl.textContent = "";
-      resultEl.className = "result preview";
-      resultEl.style.fontSize = "28px";
+    try{
+      resultEl.textContent=String(evaluateExpression(expression));
+      resultEl.className="result";
+      fit(resultEl,resultEl.textContent,28,400);
+    }catch{
+      resultEl.textContent="";
+      resultEl.className="result";
     }
   }
 
-  // إضافة رمز في مكان المؤشر
-  function append(value) {
-    if (finished) {
-      if (/[0-9.]/.test(value)) {
-        expression = "";
-      }
-
-      finished = false;
-      previousExpression = "";
-      lastOperator = "";
-      lastOperand = "";
+  function append(value){
+    if(finished){
+      if(/[0-9.]/.test(value))expression="";
+      finished=false;
+      previousExpression="";
+      lastOperator="";
+      lastOperand="";
     }
 
-    const start = historyEl.selectionStart ?? expression.length;
-    const end = historyEl.selectionEnd ?? start;
+    const start=historyEl.selectionStart??expression.length;
+    const end=historyEl.selectionEnd??start;
+    const ops=["+","-","*","/"];
 
-    // منع تكرار علامة العملية الحسابية
-    const operators = ["+", "-", "*", "/"];
+    if(ops.includes(value)&&ops.includes(expression.slice(0,start).slice(-1)))return;
 
-    if (operators.includes(value)) {
-      const beforeCursor = expression.slice(0, start);
-      const lastChar = beforeCursor.slice(-1);
-
-      if (operators.includes(lastChar)) {
-        historyEl.focus();
-        return;
-      }
-    }
-
-    expression =
-      expression.slice(0, start) +
-      value +
-      expression.slice(end);
-
+    expression=expression.slice(0,start)+value+expression.slice(end);
     render();
 
-    const newPosition = start + value.length;
-
+    const p=start+value.length;
     historyEl.focus();
-    historyEl.setSelectionRange(newPosition, newPosition);
+    historyEl.setSelectionRange(p,p);
   }
 
-  // حذف من مكان المؤشر
-  function deleteAtCursor() {
-    if (finished) {
-      expression = "";
-      finished = false;
-      previousExpression = "";
-      lastOperator = "";
-      lastOperand = "";
+  function deleteAtCursor(){
+    if(finished){
+      expression="";
+      finished=false;
+      previousExpression="";
+      lastOperator="";
+      lastOperand="";
       render();
       return;
     }
 
-    const start = historyEl.selectionStart ?? expression.length;
-    const end = historyEl.selectionEnd ?? start;
+    const start=historyEl.selectionStart??expression.length;
+    const end=historyEl.selectionEnd??start;
 
-    if (start !== end) {
-      expression =
-        expression.slice(0, start) +
-        expression.slice(end);
+    if(start!==end)expression=expression.slice(0,start)+expression.slice(end);
+    else if(start>0)expression=expression.slice(0,start-1)+expression.slice(start);
 
-      render();
-      historyEl.focus();
-      historyEl.setSelectionRange(start, start);
-      return;
-    }
-
-    if (start > 0) {
-      expression =
-        expression.slice(0, start - 1) +
-        expression.slice(start);
-
-      render();
-      historyEl.focus();
-      historyEl.setSelectionRange(start - 1, start - 1);
-    }
+    render();
+    historyEl.focus();
+    const p=start===end?Math.max(0,start-1):start;
+    historyEl.setSelectionRange(p,p);
   }
 
-  function factorial(n) {
-    if (!Number.isInteger(n) || n < 0 || n > 170) {
-      throw Error("غير صالح");
-    }
-
-    let answer = 1;
-
-    for (let i = 2; i <= n; i++) {
-      answer *= i;
-    }
-
-    return answer;
+  function factorial(n){
+    if(!Number.isInteger(n)||n<0||n>170)throw Error("غير صالح");
+    let a=1;
+    for(let i=2;i<=n;i++)a*=i;
+    return a;
   }
 
-  // الحساب
-  function calculate() {
-    if (finished) {
-      if (!lastOperator || lastOperand === "") return;
-
-      const repeatedExpression =
-        expression + lastOperator + lastOperand;
-
-      try {
-        const value = evaluateExpression(repeatedExpression);
-
-        previousExpression = repeatedExpression;
-        expression = String(value);
-        finished = true;
+  function calculate(){
+    if(finished){
+      if(!lastOperator||lastOperand==="")return;
+      const repeated=expression+lastOperator+lastOperand;
+      try{
+        const v=evaluateExpression(repeated);
+        previousExpression=repeated;
+        expression=String(v);
+        finished=true;
+        addHistory(repeated,v);
         render();
-      } catch (error) {
-        resultEl.textContent = "خطأ";
-        fitResult();
-      }
-
+      }catch{resultEl.textContent="خطأ"}
       return;
     }
 
-    if (!expression) return;
+    if(!expression)return;
 
-    try {
-      const clean = expression.replace(/\s/g, "");
+    try{
+      const clean=expression.replace(/\s/g,"");
+      if(/[+\-*/.]$/.test(clean))return;
 
-      if (/[+\-*/.]$/.test(clean)) return;
-
-      const match = clean.match(/^(.*)([+\-*/])(\d+(?:\.\d+)?)$/);
-
-      if (match) {
-        lastOperator = match[2];
-        lastOperand = match[3];
-      } else {
-        lastOperator = "";
-        lastOperand = "";
+      const match=clean.match(/^(.*)([+\-*/])(\d+(?:\.\d+)?)$/);
+      if(match){
+        lastOperator=match[2];
+        lastOperand=match[3];
+      }else{
+        lastOperator="";
+        lastOperand="";
       }
 
-      const value = evaluateExpression(expression);
-
-      previousExpression = expression;
-      expression = String(value);
-      finished = true;
+      const value=evaluateExpression(expression);
+      previousExpression=expression;
+      expression=String(value);
+      finished=true;
+      addHistory(previousExpression,value);
       render();
-
-    } catch (error) {
-      resultEl.textContent = "خطأ";
-      resultEl.className = "result final";
-      fitResult();
+    }catch{
+      resultEl.textContent="خطأ";
+      resultEl.className="result final";
     }
   }
 
-  // الكتابة اليدوية والتعديل من المؤشر
-  historyEl.addEventListener("input", () => {
-    if (finished) return;
+  advancedToggle.addEventListener("click",()=>{
+    const open=advanced.classList.toggle("open");
+    advancedToggle.classList.toggle("open",open);
+    advancedToggle.setAttribute("aria-expanded",String(open));
+  });
 
-    expression = internalExpression(historyEl.value);
-    lastOperator = "";
-    lastOperand = "";
+  $("keys").addEventListener("click",e=>{
+    const b=e.target.closest("button");
+    if(!b)return;
+    const a=b.dataset.action;
+
+    if(a==="clear"){
+      expression="";
+      previousExpression="";
+      finished=false;
+      lastOperator="";
+      lastOperand="";
+      render();
+      historyEl.focus();
+    }else if(a==="delete"){
+      deleteAtCursor();
+    }else if(a==="equals"){
+      calculate();
+    }else if(b.dataset.value!==undefined){
+      append(b.dataset.value);
+    }
+  });
+
+  advanced.addEventListener("click",e=>{
+    const b=e.target.closest("button"),op=b?.dataset.sci;
+    if(!op)return;
+    if(op==="("||op===")"){append(op);return}
+    if(finished){finished=false;previousExpression=""}
+
+    const n=Number(expression||0);
+
+    try{
+      let v;
+      if(op==="pi"){append(String(Math.PI));return}
+      if(op==="sqrt")v=Math.sqrt(n);
+      if(op==="square")v=n*n;
+      if(op==="cube")v=n*n*n;
+      if(op==="sin")v=Math.sin(n*Math.PI/180);
+      if(op==="cos")v=Math.cos(n*Math.PI/180);
+      if(op==="tan")v=Math.tan(n*Math.PI/180);
+      if(op==="log")v=Math.log10(n);
+      if(op==="ln")v=Math.log(n);
+      if(op==="percent")v=n/100;
+      if(op==="reciprocal")v=1/n;
+      if(op==="factorial")v=factorial(n);
+
+      if(!Number.isFinite(v))throw Error();
+
+      const old=expression||op;
+      expression=String(Number(v.toPrecision(12)));
+      finished=true;
+      previousExpression=old;
+      lastOperator="";
+      lastOperand="";
+      addHistory(old,expression);
+      render();
+    }catch{
+      resultEl.textContent="خطأ";
+      resultEl.className="result final";
+      expression="";
+      finished=false;
+    }
+  });
+
+  historyEl.addEventListener("input",()=>{
+    if(finished)return;
+    expression=internalExpression(historyEl.value);
+    lastOperator="";
+    lastOperand="";
     render();
   });
 
-  // الأزرار الرئيسية
-  document.getElementById("keys").addEventListener("click", event => {
-    const button = event.target.closest("button");
-    if (!button) return;
-
-    const action = button.dataset.action;
-
-    if (action === "clear") {
-      expression = "";
-      previousExpression = "";
-      finished = false;
-      lastOperator = "";
-      lastOperand = "";
-      render();
-      historyEl.focus();
-    }
-
-    else if (action === "delete") {
-      deleteAtCursor();
-    }
-
-    else if (action === "equals") {
-      calculate();
-    }
-
-    else if (button.dataset.value !== undefined) {
-      append(button.dataset.value);
-    }
-  });
-
-  // العمليات العلمية
-  advanced.addEventListener("click", event => {
-    const button = event.target.closest("button");
-    if (!button) return;
-
-    const operation = button.dataset.sci;
-    if (!operation) return;
-
-    const number = Number(expression || 0);
-
-    try {
-      if (operation === "(" || operation === ")") {
-        append(operation);
-        return;
-      }
-
-      if (finished) {
-        finished = false;
-        previousExpression = "";
-        lastOperator = "";
-        lastOperand = "";
-      }
-
-      if (operation === "pi") {
-        append(String(Math.PI));
-        return;
-      }
-
-      if (operation === "sqrt") expression = String(Math.sqrt(number));
-      if (operation === "square") expression = String(number * number);
-      if (operation === "cube") expression = String(number * number * number);
-
-      if (operation === "sin") expression = String(Math.sin(number * Math.PI / 180));
-      if (operation === "cos") expression = String(Math.cos(number * Math.PI / 180));
-      if (operation === "tan") expression = String(Math.tan(number * Math.PI / 180));
-
-      if (operation === "log") expression = String(Math.log10(number));
-      if (operation === "ln") expression = String(Math.log(number));
-
-      if (operation === "percent") expression = String(number / 100);
-      if (operation === "reciprocal") expression = String(1 / number);
-      if (operation === "factorial") expression = String(factorial(number));
-
-      if (!Number.isFinite(Number(expression))) {
-        throw Error("غير صالح");
-      }
-
-      finished = true;
-      previousExpression = "";
-      lastOperator = "";
-      lastOperand = "";
-      render();
-
-    } catch (error) {
-      resultEl.textContent = "خطأ";
-      resultEl.className = "result final";
-      fitResult();
-      expression = "";
-      finished = false;
-    }
-  });
-
-  // تغيير الخلفية
-  document.getElementById("themeToggle").addEventListener("click", () => {
+  $("themeToggle").addEventListener("click",()=>{
     document.body.classList.toggle("light");
-
-    document.querySelector('meta[name="theme-color"]').content =
-      document.body.classList.contains("light") ? "#fff" : "#080808";
-
+    document.querySelector('meta[name="theme-color"]').content=
+      document.body.classList.contains("light")?"#fff":"#080808";
     render();
   });
 
-  // لوحة مفاتيح الجهاز
-  document.addEventListener("keydown", event => {
-    if (event.target === historyEl) {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        calculate();
-      }
+  document.addEventListener("keydown",e=>{
+    if(e.target.tagName==="INPUT"&&e.target!==historyEl)return;
 
-      else if (event.key === "Escape") {
-        expression = "";
-        finished = false;
-        previousExpression = "";
-        lastOperator = "";
-        lastOperand = "";
+    if(e.target===historyEl){
+      if(e.key==="Enter"){
+        e.preventDefault();
+        calculate();
+      }else if(e.key==="Escape"){
+        expression="";
+        finished=false;
+        previousExpression="";
         render();
       }
-
       return;
     }
 
-    if (/^[0-9.+\-*/%()]$/.test(event.key)) {
-      append(event.key);
-    }
-
-    else if (event.key === "Enter" || event.key === "=") {
-      event.preventDefault();
+    if(/^[0-9.+\-*/%()]$/.test(e.key))append(e.key);
+    else if(e.key==="Enter"||e.key==="="){
+      e.preventDefault();
       calculate();
-    }
-
-    else if (event.key === "Backspace") {
+    }else if(e.key==="Backspace"){
       deleteAtCursor();
-    }
-
-    else if (event.key === "Escape") {
+    }else if(e.key==="Escape"){
       advanced.classList.remove("open");
       advancedToggle.classList.remove("open");
-      advancedToggle.setAttribute("aria-expanded", "false");
-
-      expression = "";
-      finished = false;
-      previousExpression = "";
-      lastOperator = "";
-      lastOperand = "";
+      expression="";
+      finished=false;
+      previousExpression="";
       render();
     }
   });
 
-  window.addEventListener("resize", () => {
-    fitHistory();
-    fitResult();
+  function renderHistory(){
+    const list=$("historyList");
+    list.innerHTML="";
+
+    if(!calcHistory.length){
+      const empty=document.createElement("div");
+      empty.className="notice";
+      empty.textContent="لسه مفيش عمليات محفوظة.";
+      list.append(empty);
+      return;
+    }
+
+    calcHistory.forEach((item,index)=>{
+      const row=document.createElement("div");
+      row.className="item";
+
+      const main=document.createElement("div");
+      main.className="item-main";
+
+      const ex=document.createElement("div");
+      ex.textContent=displayExpression(item.expr);
+
+      const val=document.createElement("strong");
+      val.textContent="= "+item.value;
+
+      const date=document.createElement("div");
+      date.className="muted";
+      date.textContent=new Date(item.time).toLocaleString("ar-EG");
+
+      main.append(ex,val,date);
+
+      const actions=document.createElement("div");
+      actions.className="item-actions";
+
+      const use=document.createElement("button");
+      use.textContent="استرجاع";
+      use.onclick=()=>{
+        expression=item.expr;
+        finished=false;
+        previousExpression="";
+        $("historyPage").classList.remove("show");
+        render();
+      };
+
+      const del=document.createElement("button");
+      del.textContent="حذف";
+      del.onclick=()=>{
+        calcHistory.splice(index,1);
+        saveHistory();
+        renderHistory();
+      };
+
+      actions.append(use,del);
+      row.append(main,actions);
+      list.append(row);
+    });
+  }
+
+  $("historyOpen").onclick=()=>{
+    $("historyPage").classList.add("show");
+    renderHistory();
+  };
+
+  $("clearHistory").onclick=()=>{
+    if(confirm("تمسح سجل العمليات بالكامل؟")){
+      calcHistory=[];
+      saveHistory();
+      renderHistory();
+    }
+  };
+
+  document.querySelectorAll("[data-close]").forEach(b=>{
+    b.addEventListener("click",()=>$(b.dataset.close).classList.remove("show"));
+  });
+
+  window.addEventListener("resize",()=>{
+    if(!finished)fit(historyEl,historyEl.value,40,900);
+    fit(resultEl,resultEl.textContent,finished?74:28,finished?900:400);
   });
 
   render();
 })();
 
-/* الضغط المطوّل لإظهار اسم الزر */
+/* الخزنة المشفرة */
 (() => {
-  let holdTimer;
-  let hideTimer;
-  let activeTooltip = null;
-  let longPressTriggered = false;
-  let pressedButton = null;
+  const DB_NAME="smart-calculator-vault";
+  const FILES="files";
+  const META="meta";
+  const $=id=>document.getElementById(id);
 
-  function getButtonName(button) {
-    if (button.dataset.action === "clear") return "مسح الكل";
-    if (button.dataset.action === "delete") return "حذف";
-    if (button.dataset.action === "equals") return "يساوي";
+  const enc=new TextEncoder();
+  const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+  const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  const random=n=>crypto.getRandomValues(new Uint8Array(n));
 
-    if (button.dataset.value !== undefined) {
-      const names = {
-        "+": "جمع",
-        "-": "طرح",
-        "*": "ضرب",
-        "/": "قسمة",
-        "%": "النسبة المئوية",
-        ".": "النقطة العشرية",
-        "0": "رقم صفر",
-        "1": "رقم واحد",
-        "2": "رقم اثنين",
-        "3": "رقم ثلاثة",
-        "4": "رقم أربعة",
-        "5": "رقم خمسة",
-        "6": "رقم ستة",
-        "7": "رقم سبعة",
-        "8": "رقم ثمانية",
-        "9": "رقم تسعة"
+  let vaultMeta=null;
+  let masterKey=null;
+
+  function openDB(){
+    return new Promise((resolve,reject)=>{
+      const r=indexedDB.open(DB_NAME,1);
+      r.onupgradeneeded=()=>{
+        const d=r.result;
+        if(!d.objectStoreNames.contains(FILES))d.createObjectStore(FILES,{keyPath:"id"});
+        if(!d.objectStoreNames.contains(META))d.createObjectStore(META,{keyPath:"id"});
       };
-
-      return names[button.dataset.value] || button.textContent.trim();
-    }
-
-    if (button.dataset.sci) {
-      const names = {
-        "(": "فتح قوس",
-        ")": "إغلاق قوس",
-        "sqrt": "الجذر التربيعي",
-        "square": "التربيع",
-        "cube": "التكعيب",
-        "sin": "جيب الزاوية",
-        "cos": "جيب التمام",
-        "tan": "الظل",
-        "log": "لوغاريتم",
-        "ln": "اللوغاريتم الطبيعي",
-        "pi": "باي",
-        "percent": "النسبة المئوية",
-        "reciprocal": "المقلوب",
-        "factorial": "المضروب"
-      };
-
-      return names[button.dataset.sci] || button.textContent.trim();
-    }
-
-    if (button.id === "themeToggle") return "تغيير اللون";
-    if (button.id === "advancedToggle") return "العمليات الحسابية";
-
-    return button.textContent.trim() || "زر";
+      r.onsuccess=()=>resolve(r.result);
+      r.onerror=()=>reject(r.error);
+    });
   }
 
-  function hideTooltip() {
-    if (activeTooltip) {
-      activeTooltip.remove();
-      activeTooltip = null;
+  async function dbAction(store,mode,action){
+    const db=await openDB();
+    return new Promise((res,rej)=>{
+      const tx=db.transaction(store,mode);
+      const r=action(tx.objectStore(store));
+      r.onsuccess=()=>res(r.result);
+      r.onerror=()=>rej(r.error);
+    });
+  }
+
+  const getMeta=()=>dbAction(META,"readonly",s=>s.get("main"));
+  const putMeta=v=>dbAction(META,"readwrite",s=>s.put(v));
+  const getFiles=()=>dbAction(FILES,"readonly",s=>s.getAll());
+  const putFile=v=>dbAction(FILES,"readwrite",s=>s.put(v));
+  const deleteFile=id=>dbAction(FILES,"readwrite",s=>s.delete(id));
+
+  async function derive(password,salt){
+    const base=await crypto.subtle.importKey(
+      "raw",enc.encode(password),"PBKDF2",false,["deriveKey"]
+    );
+    return crypto.subtle.deriveKey(
+      {name:"PBKDF2",salt,iterations:300000,hash:"SHA-256"},
+      base,
+      {name:"AES-GCM",length:256},
+      false,
+      ["encrypt","decrypt"]
+    );
+  }
+
+  async function wrap(raw,password){
+    const salt=random(16);
+    const iv=random(12);
+    const key=await derive(password,salt);
+    const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,raw);
+    return{salt:b64(salt),iv:b64(iv),cipher:b64(cipher)};
+  }
+
+  async function unwrap(data,password){
+    const key=await derive(password,unb64(data.salt));
+    return crypto.subtle.decrypt(
+      {name:"AES-GCM",iv:unb64(data.iv)},
+      key,
+      unb64(data.cipher)
+    );
+  }
+
+  function el(tag,cls,text){
+    const n=document.createElement(tag);
+    if(cls)n.className=cls;
+    if(text!==undefined)n.textContent=text;
+    return n;
+  }
+
+  function btn(text,fn,primary=false){
+    const b=el("button","action-btn"+(primary?" primary":""),text);
+    b.onclick=fn;
+    return b;
+  }
+
+  function notice(text){return el("div","notice",text)}
+
+  function field(type,placeholder){
+    const i=el("input");
+    i.type=type;
+    i.placeholder=placeholder;
+    i.autocomplete="off";
+    return i;
+  }
+
+  /* نسخ رمز الاسترداد مع بديل يدوي */
+  async function copyRecoveryCode(code){
+    try{
+      if(navigator.clipboard&&window.isSecureContext){
+        await navigator.clipboard.writeText(code);
+        alert("تم نسخ رمز الاسترداد.");
+        return;
+      }
+    }catch(e){}
+
+    const area=document.createElement("textarea");
+    area.value=code;
+    area.setAttribute("readonly","");
+    area.style.position="fixed";
+    area.style.opacity="0";
+    area.style.left="0";
+    area.style.top="0";
+
+    document.body.appendChild(area);
+    area.focus();
+    area.select();
+    area.setSelectionRange(0,area.value.length);
+
+    let copied=false;
+    try{copied=document.execCommand("copy")}catch(e){}
+    area.remove();
+
+    if(copied){
+      alert("تم نسخ رمز الاسترداد.");
+    }else{
+      prompt("انسخ رمز الاسترداد يدويًا:",code);
     }
   }
 
-  document.addEventListener("pointerdown", event => {
-    const button = event.target.closest("button");
-    if (!button) return;
+  function showSetup(){
+    const root=$("vaultContent");
+    root.innerHTML="";
 
-    clearTimeout(holdTimer);
-    clearTimeout(hideTimer);
-    hideTooltip();
+    const p=el("div","panel");
+    p.append(notice("أنشئ رقم PIN من 4 أرقام لفتح الخزنة. احتفظ برمز الاسترداد الذي سيظهر لك بعد الإنشاء."));
 
-    pressedButton = button;
-    longPressTriggered = false;
+    const pin=field("password","رقم PIN من 4 أرقام");
+    pin.inputMode="numeric";
+    pin.maxLength=4;
 
-    holdTimer = setTimeout(() => {
-      if (!pressedButton) return;
+    const confirmPin=field("password","تأكيد رقم PIN");
+    confirmPin.inputMode="numeric";
+    confirmPin.maxLength=4;
 
-      const rect = pressedButton.getBoundingClientRect();
+    p.append(pin,confirmPin,btn("إنشاء الخزنة",async()=>{
+      if(!/^\d{4}$/.test(pin.value)||pin.value!==confirmPin.value){
+        alert("اكتب رقمين متطابقين من 4 أرقام.");
+        return;
+      }
 
-      activeTooltip = document.createElement("div");
-      activeTooltip.className = "button-tooltip";
-      activeTooltip.textContent = getButtonName(pressedButton);
-      activeTooltip.style.left = (rect.left + rect.width / 2) + "px";
-      activeTooltip.style.top = Math.max(8, rect.top - 48) + "px";
+      try{
+        const raw=random(32);
+        const recovery=Array.from(random(20))
+          .map(x=>x.toString(16).padStart(2,"0"))
+          .join("")
+          .toUpperCase();
 
-      document.body.appendChild(activeTooltip);
-      longPressTriggered = true;
-    }, 550);
-  }, true);
+        vaultMeta={
+          id:"main",
+          pinWrap:await wrap(raw,pin.value),
+          recoveryWrap:await wrap(raw,recovery)
+        };
 
-  function stopHolding() {
-    clearTimeout(holdTimer);
-    pressedButton = null;
+        await putMeta(vaultMeta);
 
-    if (longPressTriggered) {
-      hideTimer = setTimeout(hideTooltip, 1300);
+        masterKey=await crypto.subtle.importKey(
+          "raw",raw,{name:"AES-GCM"},false,["encrypt","decrypt"]
+        );
+
+        root.innerHTML="";
+        const saved=el("div","panel");
+        saved.append(notice("تم إنشاء الخزنة. احتفظ برمز الاسترداد التالي في مكان آمن؛ لن يظهر مرة أخرى."));
+
+        const code=el("strong","",recovery);
+        code.style.direction="ltr";
+        code.style.textAlign="center";
+        code.style.fontSize="18px";
+
+        saved.append(
+          code,
+          btn("نسخ رمز الاسترداد",()=>copyRecoveryCode(recovery),true),
+          btn("متابعة إلى الخزنة",renderVault,true)
+        );
+
+        root.append(saved);
+      }catch(e){
+        alert("تعذر إنشاء الخزنة. تأكد من فتح الموقع عبر HTTPS.");
+      }
+    },true));
+
+    root.append(p);
+  }
+
+  function showUnlock(){
+    const root=$("vaultContent");
+    root.innerHTML="";
+
+    const p=el("div","panel");
+    p.append(notice("أدخل رقم PIN المكوّن من 4 أرقام لفتح ملفاتك."));
+
+    const pin=field("password","رقم PIN");
+    pin.inputMode="numeric";
+    pin.maxLength=4;
+
+    p.append(
+      pin,
+      btn("فتح الخزنة",async()=>{
+        try{
+          const raw=await unwrap(vaultMeta.pinWrap,pin.value);
+          masterKey=await crypto.subtle.importKey(
+            "raw",raw,{name:"AES-GCM"},false,["encrypt","decrypt"]
+          );
+          renderVault();
+        }catch{
+          alert("رقم PIN غير صحيح.");
+        }
+      },true),
+      btn("نسيت PIN؟ استخدم رمز الاسترداد",showRecovery)
+    );
+
+    root.append(p);
+  }
+
+  function showRecovery(){
+    const root=$("vaultContent");
+    root.innerHTML="";
+
+    const p=el("div","panel");
+    p.append(notice("أدخل رمز الاسترداد الذي احتفظت به عند إنشاء الخزنة."));
+
+    const code=field("text","رمز الاسترداد");
+    code.dir="ltr";
+
+    const pin=field("password","PIN جديد من 4 أرقام");
+    pin.inputMode="numeric";
+    pin.maxLength=4;
+
+    p.append(
+      code,
+      pin,
+      btn("استعادة وتغيير PIN",async()=>{
+        if(!/^\d{4}$/.test(pin.value)){
+          alert("PIN لازم يكون 4 أرقام.");
+          return;
+        }
+
+        try{
+          const raw=await unwrap(
+            vaultMeta.recoveryWrap,
+            code.value.trim().toUpperCase()
+          );
+
+          vaultMeta.pinWrap=await wrap(raw,pin.value);
+          await putMeta(vaultMeta);
+
+          masterKey=await crypto.subtle.importKey(
+            "raw",raw,{name:"AES-GCM"},false,["encrypt","decrypt"]
+          );
+
+          renderVault();
+          alert("تم تغيير PIN.");
+        }catch{
+          alert("رمز الاسترداد غير صحيح.");
+        }
+      },true)
+    );
+
+    root.append(p);
+  }
+
+  async function renderVault(){
+    const root=$("vaultContent");
+    root.innerHTML="";
+
+    const p=el("div","panel");
+    p.append(notice("الملفات تُشفّر قبل حفظها محليًا في هذا المتصفح. احتفظ بنسخ أصلية من الملفات المهمة."));
+
+    const picker=el("input");
+    picker.type="file";
+    picker.multiple=true;
+    picker.className="hidden-file";
+    picker.id="vaultFilePicker";
+    picker.accept="*/*";
+
+    /* زر اختيار الملفات */
+    const addButton=btn("＋ إضافة ملفات",()=>{
+      picker.click();
+    },true);
+
+    addButton.style.textAlign="center";
+
+    const status=el("div","muted");
+
+    p.append(
+      addButton,
+      picker,
+      status,
+      btn("قفل الخزنة",()=>{
+        masterKey=null;
+        showUnlock();
+      })
+    );
+
+    root.append(p);
+
+    picker.addEventListener("change",async()=>{
+      const selected=Array.from(picker.files||[]);
+      if(!selected.length)return;
+
+      addButton.textContent="جاري تشفير الملفات...";
+      addButton.disabled=true;
+
+      try{
+        for(const file of selected){
+          const iv=random(12);
+          const data=await crypto.subtle.encrypt(
+            {name:"AES-GCM",iv},
+            masterKey,
+            await file.arrayBuffer()
+          );
+
+          await putFile({
+            id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),
+            name:file.name,
+            type:file.type||"application/octet-stream",
+            size:file.size,
+            iv:b64(iv),
+            data,
+            created:Date.now()
+          });
+        }
+
+        status.textContent="تمت إضافة "+selected.length+" ملف/ملفات.";
+        await renderFileList(root);
+      }catch(e){
+        console.error(e);
+        alert("تعذرت إضافة الملفات. تأكد من مساحة التخزين وحاول بملف أصغر.");
+      }finally{
+        addButton.textContent="＋ إضافة ملفات";
+        addButton.disabled=false;
+        picker.value="";
+      }
+    });
+
+    await renderFileList(root);
+  }
+
+  async function renderFileList(root){
+    let list=root.querySelector(".vault-files");
+
+    if(!list){
+      list=el("div","list vault-files");
+      root.append(list);
+    }
+
+    list.innerHTML="";
+    const files=await getFiles();
+
+    if(!files.length){
+      list.append(notice("الخزنة فارغة. اضغط «إضافة ملفات» لاختيار ملفات من جهازك."));
+      return;
+    }
+
+    files.sort((a,b)=>b.created-a.created).forEach(file=>{
+      const row=el("div","item");
+      const main=el("div","item-main");
+      const name=el("strong","",file.name);
+      const size=el("div","muted",(file.size/1024).toFixed(1)+" KB");
+
+      main.append(name,size);
+
+      const actions=el("div","item-actions");
+
+      actions.append(btn("تنزيل",async()=>{
+        try{
+          const plain=await crypto.subtle.decrypt(
+            {name:"AES-GCM",iv:unb64(file.iv)},
+            masterKey,
+            file.data
+          );
+
+          const url=URL.createObjectURL(
+            new Blob([plain],{type:file.type})
+          );
+
+          const a=el("a");
+          a.href=url;
+          a.download=file.name;
+          a.click();
+
+          setTimeout(()=>URL.revokeObjectURL(url),3000);
+        }catch{
+          alert("تعذر فك تشفير الملف.");
+        }
+      }));
+
+      actions.append(btn("حذف",async()=>{
+        if(confirm("هل تريد حذف الملف من الخزنة؟")){
+          await deleteFile(file.id);
+          await renderFileList(root);
+        }
+      }));
+
+      row.append(main,actions);
+      list.append(row);
+    });
+  }
+
+  async function openVault(){
+    $("vaultPage").classList.add("show");
+    const root=$("vaultContent");
+    root.textContent="جاري فتح الخزنة...";
+
+    try{
+      vaultMeta=await getMeta();
+
+      if(!vaultMeta)showSetup();
+      else if(masterKey)await renderVault();
+      else showUnlock();
+    }catch(e){
+      root.textContent="تعذر فتح التخزين في هذا المتصفح. افتح الموقع عبر HTTPS وحاول مرة أخرى.";
     }
   }
 
-  document.addEventListener("pointerup", stopHolding, true);
-  document.addEventListener("pointercancel", stopHolding, true);
+  $("vaultOpen").addEventListener("click",openVault);
 
-  document.addEventListener("click", event => {
-    if (longPressTriggered) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      longPressTriggered = false;
-    }
-  }, true);
+  document.querySelectorAll("[data-close]").forEach(b=>{
+    b.addEventListener("click",()=>{
+      if(b.dataset.close==="vaultPage")masterKey=null;
+      $(b.dataset.close).classList.remove("show");
+    });
+  });
 
-  document.addEventListener("contextmenu", event => {
-    if (event.target.closest("button")) {
-      event.preventDefault();
-    }
+  window.addEventListener("pagehide",()=>{
+    masterKey=null;
   });
 })();
 
+/* الضغط المطوّل لعرض اسم الزر */
+(() => {
+ let timer,hideTimer,tip=null,triggered=false,pressed=null;
+
+ function getName(b){
+   if(b.dataset.action==="clear")return"مسح الكل";
+   if(b.dataset.action==="delete")return"حذف";
+   if(b.dataset.action==="equals")return"يساوي";
+
+   if(b.dataset.value!==undefined){
+     const m={"+":"جمع","-":"طرح","*":"ضرب","/":"قسمة","%":"النسبة المئوية"};
+     return m[b.dataset.value]||b.textContent.trim();
+   }
+
+   if(b.dataset.sci){
+     const m={
+       "sqrt":"الجذر التربيعي",
+       "square":"التربيع",
+       "cube":"التكعيب",
+       "sin":"جيب الزاوية",
+       "cos":"جيب التمام",
+       "tan":"الظل",
+       "log":"لوغاريتم",
+       "ln":"اللوغاريتم الطبيعي",
+       "pi":"باي",
+       "percent":"النسبة المئوية",
+       "reciprocal":"المقلوب",
+       "factorial":"المضروب",
+       "(":"فتح قوس",
+       ")":"إغلاق قوس"
+     };
+     return m[b.dataset.sci]||b.textContent.trim();
+   }
+
+   return b.textContent.trim()||"زر";
+ }
+
+ function hide(){
+   if(tip){
+     tip.remove();
+     tip=null;
+   }
+ }
+
+ document.addEventListener("pointerdown",e=>{
+   const b=e.target.closest("button");
+   if(!b)return;
+
+   clearTimeout(timer);
+   clearTimeout(hideTimer);
+   hide();
+
+   pressed=b;
+   triggered=false;
+
+   timer=setTimeout(()=>{
+     if(!pressed)return;
+
+     const r=pressed.getBoundingClientRect();
+     tip=document.createElement("div");
+     tip.className="button-tooltip";
+     tip.textContent=getName(pressed);
+     tip.style.left=(r.left+r.width/2)+"px";
+     tip.style.top=Math.max(8,r.top-48)+"px";
+
+     document.body.append(tip);
+     triggered=true;
+   },550);
+ },true);
+
+ function stop(){
+   clearTimeout(timer);
+   pressed=null;
+   if(triggered)hideTimer=setTimeout(hide,1300);
+ }
+
+ document.addEventListener("pointerup",stop,true);
+ document.addEventListener("pointercancel",stop,true);
+
+ document.addEventListener("click",e=>{
+   if(triggered){
+     e.preventDefault();
+     e.stopImmediatePropagation();
+     triggered=false;
+   }
+ },true);
+
+ document.addEventListener("contextmenu",e=>{
+   if(e.target.closest("button"))e.preventDefault();
+ });
+})();
+
 /* تسجيل Service Worker */
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
+if("serviceWorker"in navigator){
+  window.addEventListener("load",()=>{
     navigator.serviceWorker.register("./sw.js")
-      .catch(error => console.log("Service Worker:", error));
+      .catch(e=>console.log("Service Worker:",e));
   });
 }
 </script>
-
 </body>
 </html>
